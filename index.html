@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="da">
+<html lang="da" class="bare">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f3ecda">
 <meta name="robots" content="noindex">
 <title>Spillemandsspillet</title>
+<link rel="preload" as="image" href="img/page-title.webp">
+<link rel="preload" as="image" href="img/page-brush.webp">
 <meta name="description" content="Spil din egen sang på lutten – og vind et gavekort til Friluftsland">
 <meta property="og:title" content="Spillemandsspillet">
 <meta property="og:description" content="Spil din egen sang på lutten – og vind et gavekort til Friluftsland">
@@ -45,7 +47,7 @@
 
   /* ---------- papiret ---------- */
   .card { position: relative; z-index: 0; margin: auto; width: 100%; max-width: 23.4em; padding: 2.1em 1.9em 1.9em; text-align: center; animation: lay .45s ease-out; }
-  .card::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; border: 2.25em solid transparent; border-image: url(img/page-sheet.webp) 108 fill / 2.25em / 0 stretch round; } /* et løst ark med bløde kanter */
+  .card::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; border: 2.25em solid transparent; border-image: url(img/page-sheet.webp) 108 fill / 2.25em / 0 stretch round; background: linear-gradient(#f3ecda, #f3ecda) 50% 50% / calc(100% - 1.6em) calc(100% - 1.6em) no-repeat border-box; } /* et løst ark med bløde kanter */
   .low .card { margin: auto 0 0; max-width: none; padding: 5.95em 1.7em max(1.2em, env(safe-area-inset-bottom)); animation: page .7s ease-out; } /* bogsiden: maleriet slipper, og papiret tager over */
   .low .card::before { bottom: auto; height: 9.375em; border: 0; border-image: none; background: url(img/page-edge.webp) 0 0 / 100% 100% no-repeat; }
   .low .card::after { content: ''; position: absolute; z-index: -1; top: 7.6em; right: 0; bottom: 0; left: 0; background: #f3ecda url(img/page-paper.webp) 50% 0 / 16em; }
@@ -78,6 +80,7 @@
   /* ---------- knapperne: et penselstrøg, eller et ord i en blyantsramme ---------- */
   button, a.btn { position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 15.4em; min-height: max(3.2em, 44px); padding: .2em 2.4em .3em 1.9em; margin: .3em auto .1em; border: 0; background: none; color: #f7f0df; font: inherit; font-size: 1.16em; text-decoration: none; cursor: pointer; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
   button::before, a.btn::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; background: url(img/page-brush.webp) 0 0 / 100% 100% no-repeat; }
+  .bare button, .bare a.btn { color: var(--ink); } .bare button::before, .bare a.btn::before { background: none; border: 1px solid var(--soft); } /* indtil penselstrøget er hentet */
   button:active, a.btn:active { transform: translateY(1px); } button:active::before, a.btn:active::before { filter: brightness(.8); }
   button.alt { min-width: 0; min-height: max(2.95em, 44px); padding: .2em 1.45em .28em; margin: .3em .25em .1em; color: var(--ink); font-size: 1.04em; }
   button.alt::before { background: none; border: 1.2em solid transparent; border-image: url(img/page-frame.webp) 60 / 1.2em / 0 stretch; }
@@ -205,7 +208,6 @@ const CHART = `
 32.1:3 32.1:1/2 32.3:1/4 32.4:2  33.1:3 33.3:4/2 33.5:2  34.1:1 34.4:2 34.4.5:4/4 34.6:3/2  35.1:1-3.5
 36.1:3 36.4:3/2 36.6:2  37.1:3 37.3:4 37.5:3/2 37.6.5:3/4  38.1:2 38.1.5:3/4 38.2:1/4 38.4:3 38.6:2/3  39.1:1-5 39.1:4-5/3`;
 // Vejen: sangen er delt i fem stykker à otte takter, og hvert stykke er et sted på vejen (navnene er dem fra de danske bøger)
-const ROUTE = [[0, 'Hobbitrup'], [8, 'Sidenå'], [16, 'Bri'], [24, 'Kløvedal'], [32, 'Det Ensomme Bjerg']];
 function readChart(level) { // → sorterede noder { t, lane, len (sekunder, 0 = tryk), lvl, bar }
   return CHART.trim().split(/\s+/).map(q => {
     const m = /^(\d+)\.(\d)(\.5)?:([1-4])(?:-([\d.]+))?(?:\/([1-4]))?$/.exec(q), n = +m[1] * 6 + +m[2] - 1 + (m[3] ? .5 : 0);
@@ -245,7 +247,7 @@ load();
 // Et link med &vundet åbner stadig som et nyt spil, men forsiden har en lille "Har du allerede vundet? Se dit gavekort" nederst.
 // Det er også nødlinket: skriv selv &vundet efter det personlige link, hvis hans telefon har glemt, at han vandt.
 const UA = navigator.userAgent, INAPP = /FBAN|FBAV|Instagram|Snapchat|; wv\)/.test(UA) || (/iP(hone|ad|od)/.test(UA) && !/Safari\//.test(UA)); // siden er åbnet inde i en chat-app: der kan man ofte ikke hente filer
-const PRIZE = /[#&]vundet(?:=(\d+))?(?=&|$)/.exec(location.hash), bare = u => u.replace(/&vundet(=\d+)?(?=&|$)/, '');
+const PRIZE = /[#&]vundet(?:=(\d+))?(?=&|$)/.exec(location.hash) || (Date.now() > new Date(2026, 11, 31) ? ['', ''] : null), bare = u => u.replace(/&vundet(=\d+)?(?=&|$)/, '');
 function winLink() { if (INAPP && !TEST && code && store.won) try { history.replaceState(history.state, '', '#k=' + code + '&vundet=' + (store.wonPct || Math.round(CONFIG.goal * 100))); } catch (e) {} }
 addEventListener('hashchange', e => { if (!store.won || bare(e.oldURL) !== bare(e.newURL)) location.reload(); });
 
@@ -268,9 +270,9 @@ async function unlock() {
   }
   return false;
 }
-const grabs = {}; let got = 0; // got: hentede bytes i alt
+const grabs = {}; let got = 0, heardAt = 0; // got: hentede bytes i alt · heardAt: hvornår der sidst kom noget ind ad linjen, uanset hvilken fil
 async function grab(url, size) { // henter en fil i bidder; kommer der intet i 20 sekunder, gives der op, så "Prøv igen" kan vises
-  const stop = new AbortController(); let dog = 0, n = 0; const alive = () => { clearTimeout(dog); dog = setTimeout(() => stop.abort(), 20000); }, more = k => { n += k; got += k; progress(); };
+  const stop = new AbortController(); let dog = 0, n = 0; const watch = () => { const left = heardAt + 20000 - performance.now(); if (left > 0) dog = setTimeout(watch, left); else stop.abort(); }, alive = () => { clearTimeout(dog); heardAt = performance.now(); watch(); }, more = k => { n += k; got += k; progress(); };
   try {
     alive(); const r = await fetch(url, { signal: stop.signal, cache: grabs[url] ? 'reload' : 'default' }); grabs[url] = true; if (!r.ok) throw new Error('HTTP ' + r.status);
     if (!r.body || !r.body.getReader) { const b = new Uint8Array(await r.arrayBuffer()); more(b.length); return b; }
@@ -279,7 +281,7 @@ async function grab(url, size) { // henter en fil i bidder; kommer der intet i 2
   } catch (e) { got -= n; grabs[url] = true; throw e; } finally { clearTimeout(dog); }
 }
 function progress() { const ready = A.song && painted; loading = ready ? 1 : Math.min(.97, got / (CONFIG.songSize + CONFIG.picsSize)); showLoading(); }
-function failed(e, what) { console.error(e); if (trouble !== 'lyd') trouble = what; if (state === 'menu') showStart(); }
+function failed(e, what) { console.error(e); if (!trouble || trouble === 'net') trouble = what; if (state === 'menu') showStart(); }
 async function getSong() {
   if (getSong.busy) return; getSong.busy = true;
   try {
@@ -289,15 +291,15 @@ async function getSong() {
     A.shift = align(A.song); progress();
   } catch (e) { failed(e, 'net'); } finally { getSong.busy = false; }
 }
-let painted = false; // er alle billederne hentet, og er stuen malet?
+let painted = false; const jobs = {}; // painted: er alle billederne hentet, og er stuen malet? · jobs: et løfte for hvert billede, så "Prøv igen" kun henter det, der gik galt
 async function getPics() { // de malede billeder; de bliver til lærreder, så de ikke skal pakkes ud igen midt i sangen
   if (getPics.busy || painted) return; getPics.busy = true;
   try {
-    await Promise.all(PICS.map(async n => {
-      if (PIC[n]) return; const url = URL.createObjectURL(new Blob([await grab(CONFIG.pics + n + '.webp?' + CONFIG.v)], { type: 'image/webp' })), im = new Image();
+    await Promise.all(PICS.map(n => jobs[n] = jobs[n] || (async () => {
+      const url = URL.createObjectURL(new Blob([await grab(CONFIG.pics + n + '.webp?' + CONFIG.v)], { type: 'image/webp' })), im = new Image();
       await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('billede ' + n)); im.src = url; });
-      const k = document.createElement('canvas'); k.width = im.naturalWidth; k.height = im.naturalHeight; k.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(url); PIC[n] = k;
-    }));
+      const k = document.createElement('canvas'); k.width = im.naturalWidth; k.height = im.naturalHeight; k.getContext('2d').drawImage(im, 0, 0); k.im = im; URL.revokeObjectURL(url); PIC[n] = k;
+    })().catch(e => { jobs[n] = null; throw e; })));
     painted = true; sizeKey = ''; resize(); wrap.classList.add('painted'); progress();
   } catch (e) { failed(e, 'net'); } finally { getPics.busy = false; }
 }
@@ -333,13 +335,14 @@ async function wake() { // skal kaldes direkte fra et tryk, ellers må telefonen
   try { return await wakeCtx(); } finally { clearTimeout(slow); if (b) b.textContent = was; }
 }
 async function wakeCtx() {
+  const me = wakeCtx.me = {}; // det nyeste tryk vinder: to opvågninger må ikke lukke lyden for hinanden
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (/iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.audioSession) silence(true);
   if (A.stale) dropCtx(); // efter en tur i en anden app kan iPhones lyd hænge, selv om den siger 'running' (WebKit 263627, 276687): byg den op igen med det samme
   for (let i = 0; i < 2; i++) {
     const c = makeCtx(); if (!c) return false; const from = c.currentTime;
     if (c.state !== 'running') { const p = c.resume(); if (p) p.catch(() => {}); }
-    for (let k = 0; k < (i ? 50 : 18); k++) { await wait(50); if (c.state === 'running' && c.currentTime > from) return true; } // uret skal gå – det er ikke nok, at der står 'running'
+    for (let k = 0; k < (i ? 50 : 18); k++) { await wait(50); if (wakeCtx.me !== me) return false; if (c.state === 'running' && c.currentTime > from) return true; } // uret skal gå – det er ikke nok, at der står 'running'
     dropCtx();
   }
   return false;
@@ -381,7 +384,7 @@ const pluck = (f, at, vol, dur = 1.1) => { tone(f, at, dur, vol, 'triangle'); to
 const strum = () => [155.6, 233.1, 311.1, 392, 466.2].forEach((f, i) => pluck(f, .02 + i * .045, .075)); // Es-dur, som sangen
 const chime = () => [1244.5, 1568, 1864.7, 2489].forEach((f, i) => tone(f, i * SONG.T / 2, .7, .05));
 function rap(at = 0) { // det banker på: tre slag på en tyk egedør, i takt med at døren ryster (se drawKnock)
-  for (const d of [0, .32, .65]) { const f = 138 + d * 14; tone(f, at + d, .17, .34, 'sine', .62); tone(f * 2.7, at + d, .09, .2, 'triangle', .7); tone(f * 6.3, at + d, .03, .07, 'triangle', .5); } // mellemtonerne skal kunne høres på en telefon
+  for (const d of [0, .32, .65]) { const f = 138 + d * 14; tone(f, at + d, .17, .34, 'sine', .62); tone(f * 2.7, at + d, .12, .42, 'triangle', .7); tone(f * 6.3, at + d, .05, .2, 'triangle', .5); } // mellemtonerne skal kunne høres på en telefon
 }
 function fanfare() { // døren går op: en lille melodi på fløjte og lut (vores egen, i Es-dur som sangen)
   const c = A.ctx, lp = c.createBiquadFilter(), v = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 2600; v.gain.value = .8; lp.connect(v); v.connect(A.sfx);
@@ -402,19 +405,19 @@ let fw = [], fwQ = [], bits = [], confetti = 0;
 const S = { t: 0, beat: 0, bar: 0, streak: 0, danger: 0, fire: .4, fw }; // det, de levende tegninger får at vide
 let flare = 0; // ilden blusser op, når det går rigtig godt
 
+function gaveUp() { if (state === 'pause' && !store.won && g.t > 20 && g.hits < CONFIG.goal * g.notes.filter(n => n.t < g.t).length) { store.fails++; save(); } }
 async function newRound(hard) {
   if (!A.song || newRound.busy) return; newRound.busy = true;
   const from = state, ok = await wake(); newRound.busy = false; if (state !== from) return; // han trykkede på noget andet imens
   if (!ok) { trouble = 'lyd'; return showStart(); }
-  load(); if (state === 'pause' && !store.won && g.t > 20 && g.hits < CONFIG.goal * g.notes.filter(n => n.t < g.t).length) { store.fails++; save(); } // en runde, han opgav, tæller også som et forsøg
+  load(); gaveUp(); // en runde, han opgav, tæller også som et forsøg
   const h = hard ? HARD : HELP[store.won ? 0 : Math.min(store.fails, 3)], notes = readChart(h.lvl); // st: 0 på vej · 1 holdes · 2 sluppet · 3 ramt · 4 forbi
   notes.forEach((n, i) => { n.st = 0; n.ok = i < 6 && !hard ? .2 : h.ok; }); // de første toner er ekstra tålmodige, mens spillet lærer telefonens forsinkelse at kende
-  g = { hard: !!hard, notes, total: notes.length, need: Math.ceil(notes.length * CONFIG.goal - 1e-9), first: 0, t: -1, vt: -1, cal: store.cal, errs: [], hits: 0, perfect: 0, streak: 0, best: 0, run: 0, shown: 0, goal: false, half: false,
-    held: [null, null, null, null], down: [0, 0, 0, 0], press: [0, 0, 0, 0], glow: [0, 0, 0, 0], vib: [0, 0, 0, 0], fxs: [], says: [], banner: null, stop: 0, from: 0 };
+  g = { hard: !!hard, notes, total: notes.length, need: Math.ceil(notes.length * CONFIG.goal - 1e-9), first: 0, t: -1, vt: -1, cal: store.cal, errs: [], hits: 0, perfect: 0, streak: 0, best: 0, run: 0, shown: 0, goal: false,
+    held: [null, null, null, null], down: [0, 0, 0, 0], press: [0, 0, 0, 0], glow: [0, 0, 0, 0], vib: [0, 0, 0, 0], fxs: [], says: [], from: 0 };
   while (warmQ.length) warmQ.shift()(); fingers.clear(); hideOverlay(); guardBack(); strum(); startSong(-.6, 0); state = 'play';
-  say('Spil i takt!', 2.3); if (document.hidden) pauseGame(); // han nåede at gå, mens lyden vågnede
+  if (document.hidden) pauseGame(); // han nåede at gå, mens lyden vågnede
 }
-const say = (text, dur = 1.6, gold) => { const b = g.banner; if (!gold && b && (b.gold || (b.keep && b.t < 1.3))) return; g.banner = { text, dur, gold, t: 0 }; }; // "Gavekortet er dit!" må ikke blive skubbet væk
 const mutter = (lane, text, col) => { g.says = g.says.filter(q => q.lane !== lane); g.says.push({ lane, text, col, t: 0 }); };
 
 function press(lane, ms) { // et tryk på en bane – ms er tidspunktet for selve berøringen
@@ -446,21 +449,20 @@ function strike(n, d) { // en tone er ramt
   if (perfect) mutter(n.lane, 'Perfekt!', '#ffe79a');
   if (n.len) g.held[n.lane] = n;
   const s = g.streak;
-  if (s === 10) { say('10 i træk!'); salute(2); }
-  else if (s === 25) { say('25 i træk – hobbitterne danser!'); cheer(); salute(3, true); }
-  else if (s === 50) { say('50 i træk – ren trolddom!'); cheer(); salute(5, true); }
-  else if (s % 25 === 0) { say(s + ' i træk!'); cheer(); salute(5, true); }
+  if (s === 10) salute(2);
+  else if (s === 25) { cheer(); salute(3, true); }
+  else if (s % 25 === 0) { cheer(); salute(5, true); }
   else if (s > 10 && s % 5 === 0) salute(1);
-  if (!g.half && !store.won && g.hits >= g.need / 2) { g.half = true; if (s !== 10 && s !== 25) { say('Halvvejs til gavekortet!', 1.9); g.banner.keep = true; } }
   if (!g.goal && g.hits >= g.need) goal();
 }
+const MISS = ['Forbier!', 'Upser!', 'Dælens!', 'En ommer!']; let missed = ''; // aldrig det samme udtryk to gange i træk
 function gone(n) { // tonen røg forbi
-  n.st = 4; g.run++; if (g.streak >= 10) mutter(n.lane, 'Åh nej!', '#ffb39c'); else mutter(n.lane, 'Forbi', '#ffb39c'); g.streak = 0; duck();
+  n.st = 4; g.run++; if (!n.tried) mutter(n.lane, g.streak >= 10 ? 'Åh nej!' : missed = pick(MISS.filter(w => w !== missed)), '#ffb39c'); g.streak = 0; duck();
 }
 function goal() {
   g.goal = true; chime(); cheer(); salute(9, true);
-  if (store.won || g.hard) return say(`${Math.round(CONFIG.goal * 100)} % – målet er nået!`, 2.6, true);
-  say('Gavekortet er dit!', 3.4, true); confetti = calm ? 0 : 1.6; load();
+  if (store.won || g.hard) return;
+  confetti = calm ? 0 : 1.6; load();
   const pct = Math.floor(g.hits * 100 / g.total); Object.assign(store, { won: true, wonPct: pct, best: Math.max(store.best, pct), wonTry: store.tries + 1, wonDate: new Date().toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) }); g.first1 = true; save(); winLink();
 }
 const BEAT = SONG.T * 3, toBeat = () => (1 - S.beat) * BEAT; // et slag er tre ottendedele
@@ -480,8 +482,6 @@ function step(dt) {
   for (let l = 0; l < 4; l++) { g.press[l] = g.down[l] ? 1 : Math.max(0, g.press[l] - dt * 11); g.glow[l] = g.held[l] ? Math.max(.3, g.glow[l] - dt * 4.5) : Math.max(0, g.glow[l] - dt * 4.5); g.vib[l] = g.held[l] ? 1 : Math.max(0, g.vib[l] - dt * 1.8); }
   for (const f of g.fxs) f.t += dt; g.fxs = g.fxs.filter(f => f.t < .42);
   for (const q of g.says) q.t += dt; g.says = g.says.filter(q => q.t < .6);
-  if (g.banner && (g.banner.t += dt) > g.banner.dur) g.banner = null;
-  if (!g.banner && g.stop < ROUTE.length && g.t > SONG.t0 + ROUTE[g.stop][0] * 6 * SONG.T - 1.3) { say(ROUTE[g.stop][1], 1.9); g.banner.calm = true; g.stop++; }
   g.shown += (g.hits / g.total - g.shown) * Math.min(1, dt * 9);
   S.danger += ((g.run >= 2 ? Math.min(1, g.run / 5) : 0) - S.danger) * Math.min(1, dt * 3);
   if (g.t >= SONG.end) finish();
@@ -496,15 +496,15 @@ function pauseGame() {
   if (state !== 'play') return;
   g.from = g.t; state = 'pause'; stopSong(); silence(false); fingers.clear();
   for (let l = 0; l < 4; l++) { g.down[l] = 0; const n = g.held[l]; if (n) { n.st = 3; g.held[l] = null; } }
-  show(`<div class="card"><h2>Pause</h2><p>Lutten venter på dig.</p><button data-a="resume">Fortsæt</button><button class="alt" data-a="${g.hard ? 'hard' : 'start'}">Start forfra</button>${TEST ? '<br><button class="alt" data-a="skip">TEST: spring til slutningen</button>' : ''}</div>`);
+  show(`<div class="card"><h2>Pause</h2><p>Lutten venter på dig.</p><button data-a="resume">Fortsæt</button><button class="alt" data-a="${g.hard ? 'hard' : 'start'}">Start forfra</button><button class="alt" data-a="menu">Til forsiden</button>${TEST ? '<br><button class="alt" data-a="skip">TEST: spring til slutningen</button>' : ''}</div>`);
 }
 async function resume() { // spoler lidt tilbage, så han kan finde takten igen
   if (newRound.busy) return; newRound.busy = true; const ok = await wake(); newRound.busy = false; if (state !== 'pause') return;
   if (!ok) { const p = ov.querySelector('p'); if (p) p.textContent = 'Musikken kan ikke spille lige nu. Er du i et opkald, så læg på først, og tryk på Fortsæt igen. Hjælper det ikke, så luk browseren helt, og åbn linket igen.'; return; } // runden bliver stående
-  hideOverlay(); startSong(Math.max(-.6, g.from - 2), .5); state = 'play'; say('Klar …', 1.6); if (document.hidden) pauseGame();
+  hideOverlay(); startSong(Math.max(-.6, g.from - 2), .5); state = 'play'; if (document.hidden) pauseGame();
 }
 function skip() { // kun i test: lad som om målet er nået, og spil de sidste sekunder
-  for (const n of g.notes) if (n.t < 59) n.st = 3; g.hits = Math.max(g.hits, g.need); g.stop = ROUTE.length; g.from = 60; if (!g.goal) goal(); resume();
+  for (const n of g.notes) if (n.t < 59) n.st = 3; g.hits = Math.max(g.hits, g.need); g.from = 60; if (!g.goal) goal(); resume();
 }
 
 // >>> hall
@@ -637,7 +637,8 @@ const NECK_END = 1.085, NECK_BRIDGE = 1.366; // her holder gribebrættet op · h
 const NECK_GAUGE = [.86, .76, .66, .57];     // strengenes halve tykkelse, fra bas til diskant
 function drawNeck(c) {
   const k = L.HIT - L.VY, m = c.getTransform ? c.getTransform().d || 1 : 1, y = Math.round((L.VY + k * NECK_NUT) * m) / m, q = Math.pow(k / 480, .3), im = pic('neck'); // samlingen lægges på en hel pixel, så den ikke ses
-  c.drawImage(im, 0, 0, 1200, 112, 0, y - 112 / 3 * q, W, 112 / 3 * q); c.drawImage(im, 0, 112, 1200, 1613, 0, y, W, L.VY + k * 1.42 - y);
+  const h = Math.round(112 / 3 * q * m), n = Math.round(h * 22 / 112), y0 = y - h / m; for (let i = 0; i < n; i++) { c.globalAlpha = (i + .5) / n; c.drawImage(im, 0, i * 22 / n, 1200, 22 / n, 0, y0 + i / m, W, 1 / m); } c.globalAlpha = 1; // skyggen over lutten toner blødt ind
+  c.drawImage(im, 0, 22, 1200, 90, 0, y0 + n / m, W, (h - n) / m); c.drawImage(im, 0, 112, 1200, 1613, 0, y, W, L.VY + k * 1.42 - y);
 }
 function drawFret(c, u, strong) { // et bånd af tarm; det glider ind under klangbunden, hvor gribebrættet holder op
   const s = sAt(u); if (s > NECK_END) return; const a = c.globalAlpha, h = (strong ? 8 : 7) * s, fade = Math.min(1, (NECK_END - s) * 26, (s - .3) * 60);
@@ -740,23 +741,12 @@ function drawHud(c) {
 }
 function drawMutter(c, q) { // små ord over ringen
   const wash = sprite('pageM', 110, 34, k => k.drawImage(pagePart('blot'), -55, -17, 110, 34)), s = sprite('pageM' + q.text, 110, 34, k => pageType(k, q.text, 0, 0, 17, q.text === 'Perfekt!' ? '#ecd7a2' : PAGE_PALE, 'italic', 88));
-  const k = q.t / .6, x = xAt(q.lane, 1) - 55, y = L.HIT - 61 - 16 * k, half = v => 174 * (v - L.VY) / (L.HIT - L.VY); c.globalAlpha = clamp((1 - k) * 2.2, 0, 1);
+  const k = q.t / .6, y = L.HIT - 61 - 16 * k, x = W / 2 + (q.lane - 1.5) * L.LANE * sOfY(y + 17) - 55, half = v => 174 * (v - L.VY) / (L.HIT - L.VY); c.globalAlpha = clamp((1 - k) * 2.2, 0, 1);
   c.save(); c.beginPath(); c.moveTo(W / 2 - half(y), y); c.lineTo(W / 2 + half(y), y); c.lineTo(W / 2 + half(y + 34), y + 34); c.lineTo(W / 2 - half(y + 34), y + 34); c.clip(); c.drawImage(wash, x, y, 110, 34); c.restore(); // den mørke lavering bliver på halsen
   c.drawImage(s, x, y, 110, 34); c.globalAlpha = 1;
 }
 function pageFinger(c, x, y, dn) { // fingeren i den lille film på forsiden: spidsen er i (x, y); dn 0 løftet … 1 trykket ned
   const z = 1 + .06 * (1 - dn); c.save(); c.translate(x + 2 * (1 - dn), y - 6); c.rotate(1.42); c.scale(z, z); c.drawImage(pagePart('finger'), -7, -15, 70, 30); c.restore();
-}
-function drawBanner(c, b) { // de store ord ved halsens fjerne ende, skrevet på en strimmel papir
-  const a = clamp(b.t / .16, 0, 1) * clamp((b.dur - b.t) / .3, 0, 1); c.save(); c.globalAlpha = a; c.translate(W / 2, L.FAR - 6 + 5 * (1 - clamp(b.t / .2, 0, 1)));
-  if (b.text === 'Gavekortet er dit!') { // højdepunktet er malet på forhånd: ordene og kvisten gror frem fra venstre
-    const k = clamp((b.t - .12) / .85, 0, 1), s = pagePart('words'), w = 64 + 336 * k * (2 - k), q = s.width / 400; c.drawImage(pagePart('gold'), -200, -72, 400, 112);
-    c.drawImage(s, 0, 0, w * q, s.height, -200, -58, w, 74); for (let i = 0; i < 6 && w + i * 4 < 397; i++) { c.globalAlpha = a * (1 - (i + 1) / 7); c.drawImage(s, (w + i * 4) * q, 0, 4 * q, s.height, w + i * 4 - 200, -58, 4, 74); } // blækket løber blødt frem
-  } else {
-    const size = b.gold ? 29 : b.calm ? 22 : 24; c.font = `${b.calm ? 'italic' : ''} ${size}px ${SERIF}`; const w = Math.min(394, c.measureText(b.text).width + 66), h = b.gold ? 62 : 54; c.rotate((b.text.length % 3 - 1) * .012);
-    c.save(); if (b.text.length % 2) c.scale(-1, 1); c.drawImage(pagePart('slip'), -w / 2, -h / 2, w, h); c.restore(); pageType(c, b.text, 0, 2.6, size, b.gold ? PAGE_RED : PAGE_INK, b.calm ? 'italic' : '', 346);
-  }
-  c.restore();
 }
 function drawGiftCard(c, value, shop) { // butikkens navn og beløbet skrives på det malede kort, som ligger en anelse skævt
   c.drawImage(pic('page-gift'), -65, -65, 130, 130); c.save(); c.rotate(-.052); pageType(c, shop, 0, 36.2, 11, PAGE_INK, 'italic', 92); pageType(c, value, 0, 50.6, 14, PAGE_RED, '', 92); c.restore();
@@ -859,19 +849,19 @@ const testNote = () => TEST ? `<div class="small" style="color:#8a3b2e"><b>TEST<
 const barHTML = p => `<div class="bar"><i style="width:${Math.max(3, p)}%"></i><b style="left:${goalPct}%"></b><span style="left:${goalPct}%">gavekort ved ${goalPct} %</span></div>`;
 
 function showStart() {
-  state = 'menu'; g = null; S.danger = 0;
+  gaveUp(); state = 'menu'; g = null; S.danger = 0;
   if (trouble) {
     const [h, p, b] = { link: ['Døren er låst', 'Den åbner kun med dit personlige link.<br>Gå tilbage til beskeden, og tryk på linket igen.', ''],
       net: ['Noget mangler', 'Musikken eller billederne kunne ikke hentes. Tjek din forbindelse, og prøv igen.', '<button data-a="retry">Prøv igen</button>'],
-      lyd: ['Ingen lyd', 'Musikken kan ikke spille lige nu. Er du i et opkald, så læg på først. Hjælper det ikke, så åbn linket i Safari eller Chrome.', '<button data-a="retry">Prøv igen</button>'] }[trouble];
+      lyd: ['Ingen lyd', `Musikken kan ikke spille lige nu. Er du i et opkald, så læg på. Hjælper det ikke, så ${INAPP ? 'åbn siden i Safari eller Chrome' : 'luk browseren helt, og åbn linket igen'}.`, '<button data-a="retry">Prøv igen</button>'] }[trouble];
     return show(`<div class="card"><h2>${h}</h2><p>${p}</p>${b}${gift && (store.won || PRIZE) ? '<button class="alt" data-a="cert">Se dit gavekort</button>' : ''}</div>`, true); // gavekortet skal kunne findes frem i butikken, også uden musik
   }
   const name = CONFIG.name ? ' ' + esc(CONFIG.name) : '', top = Math.max(store.best, store.wonPct);
   show(`<div class="card start"><div class="kicker">Hej${name}!</div><h1><img src="img/page-title.webp" alt="Spillemandsspillet"></h1>${testNote()}
     ${store.won ? `<p><b>Du har vundet gavekortet!</b></p><p>${store.bestHard ? `Din rekord er ${top} % – og ${store.bestHard} % på svær.${store.bestHard < 100 ? '<br>Kan du gøre det bedre?' : ''}` : top < 100 ? `Din rekord er ${top} %. Kan du slå den?` : 'Du har ramt alle tonerne.<br>Tør du spille på svær?'}</p>`
-      : `${store.tries ? '' : '<p>Det er jul i Hobbitrup, og hele Herredet vil danse. Spil op på lutten – sangen har du selv lavet.</p>'}
+      : `${store.tries ? '' : '<p>Det er jul i Hobbitrup,<br>og hele Herredet vil danse.<br>Spil op på lutten – sangen har du selv lavet.</p>'}
     <p>Rammer du <b>${goalPct} %</b> af tonerne, vinder du dit gavekort på ${kr} til ${esc(CONFIG.shop)}.</p>`}
-    ${INAPP && !store.won ? '<p class="small"><b>Åbn helst linket i Safari eller Chrome, så er det nemt at hente gavekortet bagefter.</b></p>' : ''}
+    ${INAPP && !store.won ? '<p class="small"><b>Åbn helst siden i Safari eller Chrome fra appens menu, så du kan hente gavekortet.</b></p>' : ''}
     <div class="film"><canvas class="demo"></canvas></div>
     <p class="how">Tryk, når tonen rammer ringen.<br>Er der en hale på tonen, så hold fingeren nede.</p>
     ${store.tries && !store.won ? barHTML(store.best) + `<div class="small">Din rekord: <b>${store.best} %</b></div>` : ''}
@@ -889,9 +879,9 @@ function showEnd(won) {
   const p = g.pct, left = g.need - g.hits;
   const [h, msg] = won ? [p >= 100 ? 'Ikke én tone gik tabt!' : p >= 90 ? 'Fornemt spillet!' : 'Godt spillet!', p >= 100 ? 'En troldmand kommer aldrig for sent.' : 'Hele Herredet danser.']
     : store.won ? ['Det gik stærkt!', 'Gavekortet er allerede dit.<br>Nu spiller du bare for æren.']
-    : p >= goalPct - 8 ? ['Så tæt på!', left === 1 ? 'Du manglede kun én tone. Tag en tur til!' : `Du manglede kun ${left} toner. Tag en tur til!`]
-    : p >= 45 ? ['Godt på vej!', `Du har fundet takten. Ved ${goalPct} % er gavekortet dit.`]
-    : ['Tonerne fløj forbi!', 'Det tager et par ture at finde takten. Tryk, lige når tonen rammer ringen.' + (p < 30 ? '<br>Kommer musikken ud af en trådløs højttaler, så prøv med telefonens egen lyd.' : '')]; // en højttaler kan være så forsinket, at det ikke kan lade sig gøre
+    : p >= goalPct - 8 ? ['Så tæt på!', left === 1 ? 'Du manglede kun én tone.<br>Tag en tur til!' : `Du manglede kun ${left} toner.<br>Tag en tur til!`]
+    : p >= 45 ? ['Godt på vej!', `Du har fundet takten.<br>Ved ${goalPct} % er gavekortet dit.`]
+    : ['Tonerne fløj forbi!', 'Det tager et par ture at finde takten.<br>Tryk, lige når tonen rammer ringen.' + (p < 30 ? '<br>Kommer musikken ud af en trådløs højttaler, så prøv telefonens egen lyd.' : '')]; // en højttaler kan være så forsinket, at det ikke kan lade sig gøre
   show(`<div class="card end">${testNote()}<div class="kicker">${g.hard ? 'Svær' : store.won ? 'For sjov' : `Forsøg ${Math.max(1, store.tries)}`}</div><h2>${h}</h2>
     <div class="big">${p} %</div><div class="small">${g.hits} af ${g.total}&nbsp;toner&nbsp;· ${g.perfect}&nbsp;perfekt${g.perfect === 1 ? '' : 'e'}${g.record ? '<br>' : '&nbsp;· '}${g.best}&nbsp;i&nbsp;træk${g.record ? '&nbsp;· <b>ny&nbsp;rekord!</b>' : ''}</div>
     ${barHTML(p)}<p>${msg}</p>
@@ -908,17 +898,17 @@ function showKnock() { // målet er nået: det banker på døren, og udenfor lig
 }
 async function openDoor() {
   if (doorK === 1 && clock - doorT > .8) return showWin(); if (doorK) return; doorK = .001; store.seen = true; save(); const q = ov.querySelector('.knock'); q.classList.add('open'); setTimeout(() => { if (state === 'knock') q.querySelector('h2').textContent = 'Gandalf har lagt noget til dig'; }, 1500);
-  if (A.ctx) { A.sfx.disconnect(); (A.sfx = A.ctx.createGain()).connect(A.ctx.destination); if (await wake()) fanfare(); setTimeout(() => { if (state !== 'play') silence(false); }, 5000); }
+  if (A.ctx) { A.sfx.gain.setTargetAtTime(0, A.ctx.currentTime, .02); (A.sfx = A.ctx.createGain()).connect(A.ctx.destination); if (await wake()) fanfare(); setTimeout(() => { if (state !== 'play') silence(false); }, 5000); }
 }
 function showWin() {
+  if (state === 'knock') confetti = calm ? 0 : 1.6; // bladene falder først over diplomet, ikke i sneen
   state = 'win'; const p = store.wonPct || goalPct;
   show(`<div class="card win"><div class="cert"><canvas class="crest" data-draw="crest"></canvas><div class="cert-top"><img src="img/page-herred.webp" alt="HERREDETS SPILLEMAND"></div>
       <p>Titlen går til</p><div class="cert-name">${esc(CONFIG.name)}</div>
-      <p>${p >= 100 ? 'Du ramte alle tonerne i din egen sang – det er ren trolddom – og har derfor vundet:' : `Du ramte ${p}&nbsp;% af tonerne i din egen sang og har derfor vundet:`}</p>
+      <p>${p >= 100 ? 'Du ramte alle tonerne i din egen sang – det er ren trolddom&nbsp;– og har derfor vundet:' : `Du ramte ${p}&nbsp;% af tonerne i din egen sang og har derfor vundet:`}</p>
       <canvas class="gift" data-draw="gift"></canvas><div class="prize">Et gavekort på ${kr}<br>til ${esc(CONFIG.shop)}</div>
       ${CONFIG.message ? `<p class="msg">»${esc(CONFIG.message)}«</p>` : ''}</div>
     <a class="btn wait" id="pdf" data-a="pdf">Henter gavekortet …</a>
-    <p class="small" id="note" hidden></p>
     ${gift ? `<div class="code"><span>Gavekortnummer</span><canvas data-draw="bars"></canvas><b>${esc(gift.nr)}</b></div>` : ''}
     <button class="alt" data-a="menu">Til forsiden</button></div>`);
   winLink(); getPdf();
@@ -929,8 +919,7 @@ async function getPdf() { // det rigtige gavekort låses op og lægges klar bag 
   try {
     if (!pdfUrl) pdfUrl = URL.createObjectURL(new Blob([await openBox(key, await grab(CONFIG.pdf))], { type: 'application/pdf' }));
     a.href = pdfUrl; a.download = PDF_NAME; a.classList.remove('wait'); a.textContent = 'Hent gavekortet (PDF)';
-    if (INAPP) $('note').hidden = false, $('note').innerHTML = '<b>Sker der ikke noget, så åbn siden i Safari eller Chrome fra appens menu, eller tag et screenshot af stregkoden.</b>';
-  } catch (e) { console.error(e); a.classList.remove('wait'); a.textContent = 'Prøv at hente gavekortet igen'; }
+  } catch (e) { console.error(e); a.classList.remove('wait'); a.textContent = 'Prøv at hente det igen'; }
 }
 const DRAW = { gift: [130, 130, c => drawGiftCard(c, CONFIG.value, CONFIG.shop)], crest: [150, 56, c => drawCrest(c)] };
 function atScale(q, fn) { const old = pr; pr = q; try { fn(); } finally { pr = old; } } // sprites males skarpt i den størrelse, de vises i
@@ -1032,7 +1021,6 @@ function render() {
   drawNotes(c);
   for (const f of g.fxs) { c.save(); c.translate(xAt(f.lane, 1), L.HIT); drawHitFx(c, f.lane, f.t / .42, f.grade); c.restore(); }
   for (const q of g.says) drawMutter(c, q);
-  if (g.banner) drawBanner(c, g.banner);
   drawHud(c);
   if (TEST) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#8c3b2e'; c.font = '700 9px sans-serif'; c.fillText('TEST', 374, 52); }
 }
@@ -1062,7 +1050,7 @@ function update(dt) {
   if (demo) drawDemo(clock);
   if (knock) {
     if (!doorK) { const t = clock - doorT; if (t > raps * 2.4 && raps < 4) { raps++; if (A.ctx && A.ctx.state === 'running') rap(.15); } } // lyden følger døren, der ryster
-    else if (doorK < 1) { doorK = Math.min(1, doorK + dt / 1.8); if (doorK === 1) { confetti = calm ? 0 : 1.6; doorT = clock; } }
+    else if (doorK < 1) { doorK = Math.min(1, doorK + dt / 1.8); if (doorK === 1) doorT = clock; }
     else if (clock - doorT > 5.5) return showWin();
     const Q = Math.min(3, knock.offsetWidth * (window.devicePixelRatio || 1) / 380), w = Math.round(380 * Q), h = Math.round(460 * Q);
     if (w) { if (knock.width !== w) { knock.width = w; knock.height = h; } const c = knock.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(Q, 0, 0, Q, w / 2, h / 2); atScale(Q, () => drawKnock(c, doorK, doorK < 1 ? clock - doorT0 : 1.8 + clock - doorT)); }
@@ -1078,10 +1066,10 @@ function planWarmup() {
     warmQ.push(at(...P(l, 1), c => { drawPad(c, l, 1, 1, label(l)); drawPad(c, l, .5, .5, label(l)); drawLaneGlow(c, l, 1); }));
     for (const st of [0, 1, 2]) warmQ.push(at(...P(l, .8), c => drawRibbon(c, l, .5, 1, st, 1)));
     for (const q of [1, 2]) for (const f of [.05, .3, .55, .8]) warmQ.push(at(0, 0, c => drawHitFx(c, l, f, q)));
-    warmQ.push(at(...P(l, 1), c => { for (const text of ['Perfekt!', 'For sent', 'For tidligt', 'Forbi', 'Hold nede!', 'Åh nej!']) drawMutter(c, { lane: l, text, col: '#fff', t: .1 }); }));
+    warmQ.push(at(...P(l, 1), c => { for (const text of ['Perfekt!', 'For sent', 'For tidligt', ...MISS, 'Hold nede!', 'Åh nej!']) drawMutter(c, { lane: l, text, col: '#fff', t: .1 }); }));
   }
   for (const kind of [0, 1, 2]) warmQ.push(at(DOOR.x, DOOR.y + L.DY, c => drawViewLive(c, Object.assign({}, S, { fw: [{ age: .4, x: 0, y: -45, hue: 40, kind }, { age: 1, x: 5, y: -40, hue: 200, kind }] }))));
-  for (const gold of [false, true]) warmQ.push(at(W / 2, L.FAR, c => drawBanner(c, { text: gold ? 'Gavekortet er dit!' : '10 i træk!', t: .5, dur: 2, gold })));
+  warmQ.push(at(0, 0, c => drawKnock(c, 0, 0))); // døren gøres klar, så den ikke hakker, når det banker
 }
 
 // =============== SKALERING & START ===============
@@ -1097,6 +1085,14 @@ function resize() {
   spriteCache.clear(); pr = s * Math.min(lite ? 1.5 : 2, dpr); cv.width = fxc.width = Math.round(W * pr); cv.height = fxc.height = Math.round(H * pr); amb.width = bg.width; amb.height = Math.round(low * prBg); amb.style.height = amb.height / prBg * s + 'px'; for (const c of [actx, ctx, fctx]) c.imageSmoothingQuality = pr < 1.6 ? 'high' : 'low'; /* almindelige computerskærme: ellers bliver de formindskede malerier grynede */ still = 0; if (painted) planWarmup(); // alt levende tegnes hele tiden
   if (ov.className !== 'hide') drawCanvases();
 }
+// Telefonen kan smide alle lærreder væk, mens han er i en anden app. Et enkelt punkt af stuen viser det, og så males alt igen fra billederne.
+const eye = document.createElement('canvas'), eyec = (eye.width = eye.height = 1, eye.getContext('2d', { willReadFrequently: true }));
+function look() {
+  if (!painted) return; eyec.clearRect(0, 0, 1, 1); eyec.drawImage(bg, bg.width >> 1, bg.height >> 1, 1, 1, 0, 0, 1, 1); if (eyec.getImageData(0, 0, 1, 1).data[3]) return;
+  for (const n in PIC) PIC[n].getContext('2d').drawImage(PIC[n].im, 0, 0); if (typeof tokInk !== 'undefined') for (const q in tokInk) delete tokInk[q]; knockV.pic = null; sizeKey = ''; resize();
+}
+const looks = () => { for (const ms of [60, 400, 1200, 3000]) setTimeout(look, ms); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) looks(); }); bg.addEventListener('contextrestored', looks);
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 150); }); // en stribe resize-beskeder giver kun én gentegning
 let before = 0, last = 0;
 function frame(now) {
@@ -1112,7 +1108,9 @@ function pace(gap, own) {
   if (paces.push([gap, own]) < 50) return; const a = paces.map(p => p[0]).sort((x, y) => x - y), b = paces.map(p => p[1]).sort((x, y) => x - y); paces.length = 0;
   if (b[25] > 13 || (a[25] > 26 && a[43] - a[6] > 5)) { lite = true; sizeKey = ''; resize(); }
 }
+const early = []; // penselstrøget under knapperne og papiret til kortene hentes, før de skal bruges
 function boot() {
+  for (const n of ['brush', 'sheet', 'cert', 'map', 'road', 'sack']) { const im = new Image(); if (n === 'brush') im.onload = () => document.documentElement.classList.remove('bare'); im.src = 'img/page-' + n + '.webp'; early.push(im); }
   resize(); showStart(); requestAnimationFrame(frame); getPics();
   unlock().then(ok => { if (ok) getSong(); else { trouble = 'link'; showStart(); } });
 }
