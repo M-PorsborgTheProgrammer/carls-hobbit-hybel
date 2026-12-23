@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f3ecda">
+<meta name="robots" content="noindex">
+<title>Spillemandsspillet</title>
+<meta name="description" content="Spil din egen sang på lutten – og vind et gavekort til Friluftsland">
+<meta property="og:title" content="Spillemandsspillet">
+<meta property="og:description" content="Spil din egen sang på lutten – og vind et gavekort til Friluftsland">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spillemandsspillet">
+<meta property="og:locale" content="da_DK">
+<meta property="og:image" content="https://m-porsborgtheprogrammer.github.io/carls-hobbit-hybel/preview.jpg">
+<meta property="og:image:secure_url" content="https://m-porsborgtheprogrammer.github.io/carls-hobbit-hybel/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="En hobbithule i akvarel: den runde, grønne dør står åben ud til et snedækket landskab">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://m-porsborgtheprogrammer.github.io/carls-hobbit-hybel/preview.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='31' fill='%235a4330'/><circle cx='32' cy='32' r='25.5' fill='%2356683f'/><path d='M22 9v46M32 6.500v51M42 9v46' stroke='%233a472b' stroke-width='1.600' fill='none'/><circle cx='32' cy='32' r='4.600' fill='%23c79b4b'/></svg>">
+<style>
+  :root { color-scheme: light; color-scheme: only light; --paper: #f3ecda; --ink: #3a2f27; --soft: #6a5847; --madder: #8a3b2e; --green: #44523a; --book: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pan-y; background: #f3ecda url(img/page-paper.webp) 50% 0 / 256px; color: var(--ink); font-family: var(--book);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #wrap { position: relative; overflow: hidden; }
+  #bg { display: block; }
+  #c, #fx { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  #amb { position: absolute; top: 0; left: 0; }
+  #nk { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  #bg, #amb, #nk, #c { opacity: 0; transition: opacity .9s; } .painted > canvas { opacity: 1 !important; } /* billederne toner frem, når de er hentet */
+  #c { touch-action: none; }
+  #fx { pointer-events: none; z-index: 3; }
+  #ov { position: absolute; z-index: 2; top: 0; right: 0; bottom: 0; left: 0; display: flex; padding: 1em .7em max(1em, env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  #ov::before { content: ''; position: fixed; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; background: rgba(46,37,30,.6); }
+  #ov.low { padding: 0; } #ov.low::before { content: none; }
+  #ov.hide { display: none; }
+
+  /* er vinduet bredere eller højere end scenen, ender maleriet i en ujævn malet kant på det bare papir */
+  @media (min-aspect-ratio: 641/1000), (min-width: 601px), (max-aspect-ratio: 400/901) { #wrap::after { content: ''; position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; border: 1.25em solid transparent; border-image: url(img/page-side.webp) 40 / 1.25em / 0 round; pointer-events: none; } }
+
+  /* ---------- papiret ---------- */
+  .card { position: relative; z-index: 0; margin: auto; width: 100%; max-width: 23.4em; padding: 2.1em 1.9em 1.9em; text-align: center; animation: lay .45s ease-out; }
+  .card::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; border: 2.25em solid transparent; border-image: url(img/page-sheet.webp) 108 fill / 2.25em / 0 stretch round; } /* et løst ark med bløde kanter */
+  .low .card { margin: auto 0 0; max-width: none; padding: 5.95em 1.7em max(1.2em, env(safe-area-inset-bottom)); animation: page .7s ease-out; } /* bogsiden: maleriet slipper, og papiret tager over */
+  .low .card::before { bottom: auto; height: 9.375em; border: 0; border-image: none; background: url(img/page-edge.webp) 0 0 / 100% 100% no-repeat; }
+  .low .card::after { content: ''; position: absolute; z-index: -1; top: 7.6em; right: 0; bottom: 0; left: 0; background: #f3ecda url(img/page-paper.webp) 50% 0 / 16em; }
+  @keyframes lay { from { transform: translateY(.8em); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes page { from { opacity: 0; } to { opacity: 1; } }
+  .first { margin: auto; font-style: italic; font-size: 1.15em; }
+
+  /* ---------- teksten ---------- */
+  .kicker { font-style: italic; font-size: 1.12em; color: var(--soft); line-height: 1.2; }
+  h1, h2 { margin: 0; font-weight: 400; color: var(--ink); }
+  h1 { font-size: 1em; } h1 img { display: block; position: relative; left: 50%; width: 23.25em; height: 4.625em; margin: -.35em 0 -.1em -11.625em; }
+  h2 { font-size: 1.85em; line-height: 1.12; text-wrap: balance; }
+  p, .small { text-wrap: balance; }
+  p { margin: .5em 0; font-size: 1.04em; line-height: 1.42; }
+  b { font-weight: 700; }
+  .how { font-style: italic; font-size: .98em; margin: .35em 0 .3em; color: var(--soft); }
+  .small { font-size: .9em; line-height: 1.38; color: var(--soft); }
+  .big { font-size: 3.3em; line-height: 1.1; color: var(--madder); margin: .1em 0 .02em; }
+  .film { position: relative; width: 21.6em; max-width: 100%; margin: .7em auto .4em; padding: .75em; }
+  .film::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 1.25em solid transparent; border-image: url(img/page-frame.webp) 60 / 1.25em / 0 stretch; pointer-events: none; }
+  .demo { display: block; width: 100%; height: 6em; }
+
+  /* ---------- vejen på kortet: fra døren til bjerget ---------- */
+  .bar { position: relative; z-index: 0; width: 17em; height: 2.5em; margin: 1.8em auto 1em; }
+  .bar::before { content: ''; position: absolute; z-index: -1; left: -2.25em; top: -1.5em; width: 21.5em; height: 4.75em; background: url(img/page-map.webp) 0 0 / 100% 100% no-repeat; }
+  .bar > i { display: block; height: 100%; background: url(img/page-road.webp) 0 0 / 17em 2.5em no-repeat; }
+  .bar > b { position: absolute; top: -.75em; width: 1.875em; height: 2.125em; margin-left: -.94em; background: url(img/page-sack.webp) 0 0 / 100% 100% no-repeat; }
+  .bar > span { position: absolute; bottom: -.35em; font-size: .8em; font-style: italic; color: var(--ink); transform: translateX(-50%); white-space: nowrap; }
+
+  /* ---------- knapperne: et penselstrøg, eller et ord i en blyantsramme ---------- */
+  button, a.btn { position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 15.4em; min-height: max(3.2em, 44px); padding: .2em 2.4em .3em 1.9em; margin: .3em auto .1em; border: 0; background: none; color: #f7f0df; font: inherit; font-size: 1.16em; text-decoration: none; cursor: pointer; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
+  button::before, a.btn::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; background: url(img/page-brush.webp) 0 0 / 100% 100% no-repeat; }
+  button:active, a.btn:active { transform: translateY(1px); } button:active::before, a.btn:active::before { filter: brightness(.8); }
+  button.alt { min-width: 0; min-height: max(2.95em, 44px); padding: .2em 1.45em .28em; margin: .3em .25em .1em; color: var(--ink); font-size: 1.04em; }
+  button.alt::before { background: none; border: 1.2em solid transparent; border-image: url(img/page-frame.webp) 60 / 1.2em / 0 stretch; }
+  button.alt:active::before { filter: none; background: radial-gradient(closest-side, rgba(120,96,66,.22), rgba(120,96,66,.12) 80%, transparent); }
+  button.link { min-width: 0; min-height: 44px; padding: .3em .8em; margin: 0 auto -.3em; color: var(--soft); font-size: .92em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } button.link::before { content: none; }
+  button[disabled], a.btn.wait { color: var(--ink); cursor: default; transform: none; } button[disabled]::before, a.btn.wait::before { opacity: .26; filter: none; } button.alt[disabled] { color: #9a8b78; } button.alt[disabled]::before { opacity: .5; }
+  button:focus-visible, a.btn:focus-visible { outline: 1px dashed var(--soft); outline-offset: .15em; }
+
+  /* ---------- det banker på ---------- */
+  .knock { position: relative; z-index: 0; margin: auto; width: 100%; text-align: center; color: #efe5cf; cursor: pointer; }
+  .knock::before { content: ''; position: fixed; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; background: #2c251f url(img/page-night.webp) 50% 0 / 16em; }
+  .knock h2 { color: inherit; font-size: 1.62em; } .knock p { font-style: italic; color: #cbbd9f; margin: .1em 0 .4em; }
+  .knock canvas { display: block; width: 23.75em; height: 28.75em; margin: .35em 50% 0; transform: translateX(-50%); -webkit-mask: url(img/page-plate.webp) 0 0 / 100% 100% no-repeat; mask: url(img/page-plate.webp) 0 0 / 100% 100% no-repeat; }
+  .knock.open p { visibility: hidden; }
+
+  /* ---------- diplomet ---------- */
+  .card.win { padding: 1.35em 1.1em 1.7em; }
+  .cert { position: relative; z-index: 0; padding: 2.5em 2.3em 2.35em; }
+  .cert::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; border: 2.5em solid transparent; border-image: url(img/page-cert.webp) 120 / 2.5em / 0 stretch round; }
+  .crest { display: block; width: 11.5em; height: 4.29em; margin: 0 auto .3em; }
+  .cert-top img { display: block; position: relative; left: 50%; width: 17.25em; height: 2.614em; margin: 0 0 0 -8.625em; }
+  .cert-name { font-size: 2.7em; font-style: italic; line-height: 1.12; color: var(--madder); }
+  .gift { display: block; width: 10.4em; height: 10.4em; margin: 0 auto; }
+  .prize { font-size: 1.2em; line-height: 1.3; }
+  #pdf { min-width: 18.4em; padding: .2em 4.3em .3em 1.5em; } /* ordene står på den våde del af penselstrøget */
+  .msg { font-style: italic; }
+  .code { margin: .8em .4em .4em; padding: .6em 0 .5em; background: #fff; }
+  .code span { display: block; font-size: .82em; font-style: italic; color: var(--soft); }
+  .code canvas { display: block; margin: .2em auto .1em; }
+  .code b { font: 700 1em ui-monospace, Consolas, Menlo, monospace; letter-spacing: .08em; -webkit-user-select: text; user-select: text; }
+  /* ---------- korte skærme og computere: tættere sats, så maleriet stadig kan ses ---------- */
+  @media (min-aspect-ratio: 57/100) { .low .card { padding-top: 5.7em; } .low p { margin: .36em 0; } .low .film { margin: .5em auto .25em; } .low .demo { height: 5.3em; } }
+  @media (min-aspect-ratio: 55/100) { .win .cert { padding: 2.2em 2.3em 2em; } .win .crest { width: 9.2em; height: 3.43em; margin-bottom: .2em; } .win .gift { width: 9.2em; height: 9.2em; } .win .cert p { margin: .4em 0; } } /* PDF-knappen skal kunne ses med det samme */
+  @media (min-aspect-ratio: 62/100) and (min-width: 700px) { .low .card { font-size: .88em; } }
+  #turn { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; align-items: center; justify-content: center; background: #f3ecda url(img/page-paper.webp) 50% 0 / 256px; font-style: italic; font-size: 1.25em; z-index: 9; }
+  @media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) { #turn { display: flex; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="bg"></canvas>
+  <canvas id="amb"></canvas>
+  <canvas id="nk"></canvas>
+  <canvas id="c"></canvas>
+  <div id="ov" class="low"><div class="first">Tænder op i pejsen …</div></div>
+  <canvas id="fx"></canvas>
+</div>
+<div id="turn">Vend telefonen på højkant</div>
+
+<script>
+'use strict';
+// ===================== RET HER =====================
+const CONFIG = {
+  name: "Carl",              // hans navn – står i hilsenen, når det banker på, og på diplomet
+  shop: "Friluftsland",      // butikken, gavekortet gælder til
+  value: "200 kr.",          // gavekortets værdi
+  goal: .7,                  // så stor en del af tonerne skal rammes for at vinde
+  message: "",               // valgfri hilsen på diplomet, fx "Glædelig jul – og god tur!"
+  fromName: "",              // dit navn – står nederst på startskærmen (tomt = nævnes ikke)
+  gift: "VcOwBHMKpRZqqyeR941Cp9Nbs2I0AODifFvqc0YZS6/9Dxq/OixLV7JQWW+XGKrR3dqmLxd2+M9nY03P1reNsh3+z6KzATkjAc22IfGvy10Q3jsbNdE++1S6vP8C9mMVy+jZvXy9BjB/G5VkpT4ymfM+4L4nOsqNafeHGlujmST6Z7rp/it86zmx0/G9CwUDx5c9NxFZBLyyWegH4A==",            // gavekortets nummer og stregkode, krypteret (AES-GCM) – nøglen står KUN i det personlige link (#k=…), aldrig her
+  song: "song.bin", songSize: 1654518, // Carls egen sang, låst med samme nøgle
+  pics: "img/", picsSize: 2137540, v: "43d0ba2c", // de malede billeder
+  pdf: "gavekort.bin",       // det rigtige gavekort (PDF), låst med samme nøgle
+};
+// Sangen spiller altid til ende. Når han ikke målet, bliver næste forsøg i det stille lidt lettere.
+// Test selv: skriv #test&k=… i stedet for #k=… (målet er 20 %, og intet gemmes). #nulstil sletter det gemte på enheden.
+// ===================================================
+
+// ===================== base.js — shared by the engine and every art module =====================
+const TAU = Math.PI * 2, W = 400;              // the stage is always 400 units wide
+let H = 700, pr = 2;                           // height 640…900 units (follows the phone) · device px per unit
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
+const L = {};                                  // the layout, see layout()
+function layout(h) {
+  H = h; L.H = h;
+  L.DY = Math.round(clamp((h - 700) * .25, 0, 50)); // tall phones: the whole room moves down and shows more ceiling
+  L.FAR = 246 + L.DY;                          // y of the far end of the lute neck (at the foot of the round door)
+  L.HIT = h - 142;                             // y of the strike line
+  L.S0 = .3;                                   // size of things at the far end (1 = at the strike line)
+  L.VY = (L.FAR - L.S0 * L.HIT) / (1 - L.S0);  // y of the vanishing point (x = 200)
+  L.LANE = 88; L.HW = 176; L.RAIL = 10;        // lane width, half width of the four lanes, and the wooden edge, all at the strike line
+}
+// Depth u: 0 = far end, 1 = strike line, > 1 = past it, towards the player. True perspective.
+const sAt = u => 1 / (1 + (1 / L.S0 - 1) * (1 - u));   // size at depth u
+const yAt = u => L.VY + (L.HIT - L.VY) * sAt(u);       // screen y at depth u
+const xAt = (lane, u) => W / 2 + (lane - 1.5) * L.LANE * sAt(u); // screen x of the middle of a lane (0…3; fractions are fine)
+const sOfY = y => (y - L.VY) / (L.HIT - L.VY);         // size at screen y on the neck
+const DOOR = { x: 200, y: 137, r: 74 }, WIN = { x: 330, y: 110, r: 36 }; // the open round door and the round window (y before L.DY)
+// The four lanes, in Guitar Hero's order. Each has a colour AND a sign (for colour-blind players).
+const COL = [
+  { name: 'leaf',     base: '#6f8350', light: '#aebb85', dark: '#3c4a2b' },
+  { name: 'acorn',    base: '#a4553a', light: '#d09473', dark: '#5c2c1e' },
+  { name: 'mushroom', base: '#bd8f45', light: '#e0c083', dark: '#6d4e20' },
+  { name: 'mountain', base: '#5b7893', light: '#9fb4c6', dark: '#304457' },
+];
+// The painted pictures (img/<name>.webp): a part registers its own with PICS.push('name'); pic('name') is the loaded picture.
+const PICS = [], PIC = {}, BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 1;
+const pic = name => PIC[name] || BLANK;
+function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+// A cached sprite: draw(c) paints once, with (0,0) in the middle of a w × h box; returns the canvas.
+// Use:  const s = sprite('key', w, h, c => {…});  c.drawImage(s, -w / 2, -h / 2, w, h);
+const spriteCache = new Map();
+function sprite(key, w, h, draw, scale = 1) {
+  const k = key + '|' + pr * scale; let s = spriteCache.get(k);
+  if (!s) { s = document.createElement('canvas'); s.width = Math.ceil(w * pr * scale); s.height = Math.ceil(h * pr * scale); const c = s.getContext('2d'); c.setTransform(pr * scale, 0, 0, pr * scale, s.width / 2, s.height / 2); draw(c); spriteCache.set(k, s); }
+  return s;
+}
+layout(700);
+
+// =============== NODERNE ===============
+// Sangen er i 6/8 med helt fast tempo: 237 ottendedele i minuttet. Første slag ligger SONG.t0 sekunder inde.
+// Hver node: takt.ottendedel + bane (1-4), evt. "-længde" i ottendedele (hold), evt. "/n" = niveau:
+// 1 = bærende slag (altid med) · 2 = almindelig · 3 = pynt, der falder væk efter første forsøg · 4 = kun på "svær". Uden /n er niveauet 1.
+const SONG = { t0: 3.366, T: 60 / 237, end: 65.3, gain: 1.5, marks: [9.4427, 26.1904] }; // marks: to kraftige anslag, som align() leder efter
+const CHART = `
+0.1:3 0.4:2          1.1:3 1.3:4/2 1.5:2       2.1:1 2.4:2 2.4.5:4/4 2.6:3/2          3.1:1-3.5
+4.1:3 4.4:3/2 4.6:2  5.1:3 5.3:4 5.5:3/2 5.6.5:3/4  6.1:2 6.1.5:3/4 6.2:1/4 6.4:3 6.6:2/2     7.1:1 7.3:2 7.5:3
+8.1:4-3.5 8.3:1/4 8.5:3 8.6:2   9.1:1 9.3:3/2 9.4:2 9.5:1/4  10.1:3 10.3:1/2 10.4:4-2.5 10.5:2/4  11.1:1-3.5
+12.1:3 12.3:2 12.4:1/2 12.5:2/3 12.6:3/2   13.1:2 13.4:4 13.5:3 13.6:2  14.1:1 14.3:1/4 14.4:3 14.6:4/2  15.1:1-3.5 15.6.5:2/4
+16.1:3 16.3:1 16.4:3 16.5:2/3  17.1:3 17.3:4 17.4:1/3 17.5:2 17.6:3/2  18.1:4 18.1:2/3 18.2:1/4 18.3:2/4 18.4:3 18.5:2/4 18.5.5:4/4 18.6:2  19.1:1-3.5
+20.1:4 20.2:3/2 20.4:2 20.5:3/4 20.6:1  21.1:3 21.3:4 21.5:1/2 21.6:2/3  22.1:3 22.2:4/3 22.3:3/2 22.4:2 22.5:1/4 22.5.5:3/4  23.1:1 23.3:2 23.5:3
+24.1:4-3.5 24.3:1/3 24.4:2/4 24.5:3 24.6:2  25.1:1 25.3:3/2 25.4:2 25.5:1/4  26.1:3 26.3:1/2 26.4:4-2.5 26.5:2/4  27.1:1-3.5 27.1:3/4
+28.1:3 28.3:2 28.4:1/2 28.5:2/3 28.6:3/2  29.1:2 29.1:4/3 29.4:4 29.5:3 29.6:2  30.1:1 30.3:2/3 30.4:3 30.6:4/2  31.1:1-3.5 31.1:3/4
+32.1:3 32.1:1/2 32.3:1/4 32.4:2  33.1:3 33.3:4/2 33.5:2  34.1:1 34.4:2 34.4.5:4/4 34.6:3/2  35.1:1-3.5
+36.1:3 36.4:3/2 36.6:2  37.1:3 37.3:4 37.5:3/2 37.6.5:3/4  38.1:2 38.1.5:3/4 38.2:1/4 38.4:3 38.6:2/3  39.1:1-5 39.1:4-5/3`;
+// Vejen: sangen er delt i fem stykker à otte takter, og hvert stykke er et sted på vejen (navnene er dem fra de danske bøger)
+const ROUTE = [[0, 'Hobbitrup'], [8, 'Sidenå'], [16, 'Bri'], [24, 'Kløvedal'], [32, 'Det Ensomme Bjerg']];
+function readChart(level) { // → sorterede noder { t, lane, len (sekunder, 0 = tryk), lvl, bar }
+  return CHART.trim().split(/\s+/).map(q => {
+    const m = /^(\d+)\.(\d)(\.5)?:([1-4])(?:-([\d.]+))?(?:\/([1-4]))?$/.exec(q), n = +m[1] * 6 + +m[2] - 1 + (m[3] ? .5 : 0);
+    return { t: SONG.t0 + n * SONG.T, lane: m[4] - 1, len: m[5] ? m[5] * SONG.T : 0, lvl: +(m[6] || 1), bar: +m[1] };
+  }).filter(n => n.lvl <= level).sort((a, b) => a.t - b.t || a.lane - b.lane);
+}
+
+// =============== GRUNDLAG ===============
+const TEST = /^#test(&|$)/.test(location.hash); // #test&k=… prøver hele spillet uden at gemme noget
+if (TEST) CONFIG.goal = .2;
+const $ = id => document.getElementById(id);
+const bg = $('bg'), amb = $('amb'), actx = amb.getContext('2d'), cv = $('c'), ctx = cv.getContext('2d'), fxc = $('fx'), fctx = fxc.getContext('2d'), wrap = $('wrap'), ov = $('ov');
+const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif';
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const mouseOnly = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); // computer: vis tasterne på ringene
+
+// ---------- det gemte ----------
+// Ligger i browserens localStorage og læses igen før hver skrivning, så to åbne faner ikke overskriver hinanden.
+const KEY = 'spillemand_v1';
+const store = { tries: 0, fails: 0, best: 0, bestHard: 0, won: false, seen: false, wonPct: 0, wonTry: 0, wonDate: '', cal: 0 };
+function load() {
+  if (TEST || save.failed) return; // kan der ikke gemmes, gælder det, spillet selv husker
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') Object.assign(store, s); } catch (e) {}
+  for (const k of ['tries', 'fails', 'best', 'bestHard', 'wonPct', 'wonTry']) store[k] = Math.max(0, Math.floor(+store[k]) || 0);
+  store.cal = clamp(+store.cal || 0, -.1, .2); store.won = store.won === true; store.seen = store.seen === true; if (typeof store.wonDate !== 'string') store.wonDate = '';
+}
+function save() { if (!TEST) try { localStorage.setItem(KEY, JSON.stringify(store)); save.failed = false; } catch (e) { save.failed = true; } }
+if (location.hash === '#nulstil') {
+  try { if (confirm('Slet alt, spillet har gemt på denne enhed?')) { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_k'); } } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+}
+load();
+// Vinder han inde i en chat-app, skrives det bag på adressen (…&vundet=83), så gavekortet følger med, når siden bliver åbnet i Safari eller Chrome.
+// Et link med &vundet åbner stadig som et nyt spil, men forsiden har en lille "Har du allerede vundet? Se dit gavekort" nederst.
+// Det er også nødlinket: skriv selv &vundet efter det personlige link, hvis hans telefon har glemt, at han vandt.
+const UA = navigator.userAgent, INAPP = /FBAN|FBAV|Instagram|Snapchat|; wv\)/.test(UA) || (/iP(hone|ad|od)/.test(UA) && !/Safari\//.test(UA)); // siden er åbnet inde i en chat-app: der kan man ofte ikke hente filer
+const PRIZE = /[#&]vundet(?:=(\d+))?(?=&|$)/.exec(location.hash), bare = u => u.replace(/&vundet(=\d+)?(?=&|$)/, '');
+function winLink() { if (INAPP && !TEST && code && store.won) try { history.replaceState(history.state, '', '#k=' + code + '&vundet=' + (store.wonPct || Math.round(CONFIG.goal * 100))); } catch (e) {} }
+addEventListener('hashchange', e => { if (!store.won || bare(e.oldURL) !== bare(e.newURL)) location.reload(); });
+
+// ---------- det personlige link ----------
+// Sangen, gavekortets nummer og PDF'en er låst med AES-GCM. Nøglen findes kun i linket (#k=…) og huskes på hans egen enhed.
+let key = null, code = '', gift = null, loading = 0, trouble = ''; // loading: 0…1 mens sangen og billederne hentes · trouble: 'link' | 'net' | 'lyd'
+const bytes = b => Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+const openBox = (k, d) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12)); // 12 byte iv + indhold + mærke
+async function unlock() {
+  const m = /[#&]k=([\w-]+)/.exec(location.hash); let saved = null;
+  try { saved = localStorage.getItem(KEY + '_k'); } catch (e) {}
+  for (const k of [m && m[1], saved]) {
+    if (!k) continue;
+    try {
+      const q = await crypto.subtle.importKey('raw', bytes(k), 'AES-GCM', false, ['decrypt']);
+      gift = JSON.parse(new TextDecoder().decode(await openBox(q, bytes(CONFIG.gift)))); key = q; code = k; winLink();
+    } catch (e) { continue; }
+    if (!TEST) try { localStorage.setItem(KEY + '_k', k); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+const grabs = {}; let got = 0; // got: hentede bytes i alt
+async function grab(url, size) { // henter en fil i bidder; kommer der intet i 20 sekunder, gives der op, så "Prøv igen" kan vises
+  const stop = new AbortController(); let dog = 0, n = 0; const alive = () => { clearTimeout(dog); dog = setTimeout(() => stop.abort(), 20000); }, more = k => { n += k; got += k; progress(); };
+  try {
+    alive(); const r = await fetch(url, { signal: stop.signal, cache: grabs[url] ? 'reload' : 'default' }); grabs[url] = true; if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!r.body || !r.body.getReader) { const b = new Uint8Array(await r.arrayBuffer()); more(b.length); return b; }
+    const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); alive(); if (done) break; parts.push(value); more(value.length); }
+    const b = new Uint8Array(n); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; } return b;
+  } catch (e) { got -= n; grabs[url] = true; throw e; } finally { clearTimeout(dog); }
+}
+function progress() { const ready = A.song && painted; loading = ready ? 1 : Math.min(.97, got / (CONFIG.songSize + CONFIG.picsSize)); showLoading(); }
+function failed(e, what) { console.error(e); if (trouble !== 'lyd') trouble = what; if (state === 'menu') showStart(); }
+async function getSong() {
+  if (getSong.busy) return; getSong.busy = true;
+  try {
+    const mp3 = await openBox(key, await grab(CONFIG.song));
+    if (!makeCtx()) return failed('no AudioContext', 'lyd');
+    A.song = await new Promise((ok, no) => { const p = A.ctx.decodeAudioData(mp3, ok, no); if (p && p.then) p.then(ok, no); });
+    A.shift = align(A.song); progress();
+  } catch (e) { failed(e, 'net'); } finally { getSong.busy = false; }
+}
+let painted = false; // er alle billederne hentet, og er stuen malet?
+async function getPics() { // de malede billeder; de bliver til lærreder, så de ikke skal pakkes ud igen midt i sangen
+  if (getPics.busy || painted) return; getPics.busy = true;
+  try {
+    await Promise.all(PICS.map(async n => {
+      if (PIC[n]) return; const url = URL.createObjectURL(new Blob([await grab(CONFIG.pics + n + '.webp?' + CONFIG.v)], { type: 'image/webp' })), im = new Image();
+      await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('billede ' + n)); im.src = url; });
+      const k = document.createElement('canvas'); k.width = im.naturalWidth; k.height = im.naturalHeight; k.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(url); PIC[n] = k;
+    }));
+    painted = true; sizeKey = ''; resize(); wrap.classList.add('painted'); progress();
+  } catch (e) { failed(e, 'net'); } finally { getPics.busy = false; }
+}
+
+// =============== LYDEN ===============
+const A = { ctx: null, song: null, shift: 0, src: null, t0: 0, off: 0, lat: .02, stale: false, hang: 1.5 }; // stale: lyden skal bygges op igen ved næste tryk · hang: så længe må dens ur stå stille
+function makeCtx() {
+  if (A.ctx) return A.ctx;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  const c = A.ctx = new C({ latencyHint: 'interactive' });
+  A.in = c.createGain(); A.dry = c.createGain(); A.wet = c.createGain(); A.low = c.createBiquadFilter(); A.sfx = c.createGain();
+  A.low.type = 'lowpass'; A.low.frequency.value = 520; A.wet.gain.value = 0; A.sfx.gain.value = 1;
+  A.in.connect(A.dry); A.dry.connect(c.destination); // sangen går urørt igennem …
+  A.in.connect(A.low); A.low.connect(A.wet); A.wet.connect(c.destination); // … undtagen et øjeblik, når en tone ryger forbi (se duck)
+  A.sfx.connect(c.destination);
+  return c;
+}
+let hush = null; // en stille lydfil i ring får ældre iPhones til at spille, selv om knappen på siden står på lydløs
+function silence(on) {
+  try {
+    if (!hush) {
+      const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((ch, i) => b.setUint8(o + i, ch.charCodeAt(0)));
+      w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+      hush = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); hush.loop = true; hush.setAttribute('playsinline', '');
+    }
+    if (on) { const p = hush.play(); if (p) p.catch(() => {}); } else hush.pause();
+  } catch (e) {}
+}
+function dropCtx() { try { const p = A.ctx && A.ctx.close(); if (p) p.catch(() => {}); } catch (e) {} A.ctx = null; A.stale = false; }
+async function wake() { // skal kaldes direkte fra et tryk, ellers må telefonen ikke spille
+  const b = wake.b, was = b && b.textContent, slow = setTimeout(() => { if (b) b.textContent = 'Et øjeblik …'; }, 500); // lyden kan være fire sekunder om at vågne
+  try { return await wakeCtx(); } finally { clearTimeout(slow); if (b) b.textContent = was; }
+}
+async function wakeCtx() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.audioSession) silence(true);
+  if (A.stale) dropCtx(); // efter en tur i en anden app kan iPhones lyd hænge, selv om den siger 'running' (WebKit 263627, 276687): byg den op igen med det samme
+  for (let i = 0; i < 2; i++) {
+    const c = makeCtx(); if (!c) return false; const from = c.currentTime;
+    if (c.state !== 'running') { const p = c.resume(); if (p) p.catch(() => {}); }
+    for (let k = 0; k < (i ? 50 : 18); k++) { await wait(50); if (c.state === 'running' && c.currentTime > from) return true; } // uret skal gå – det er ikke nok, at der står 'running'
+    dropCtx();
+  }
+  return false;
+}
+// Browserne lægger lidt forskellig stilhed foran en MP3. To kraftige anslag i sangen viser, hvor meget den er rykket.
+function align(ab) {
+  const d = ab.getChannelData(0), r = ab.sampleRate, ms = Math.round(r / 1000), off = SONG.marks.map(ref => {
+    const a = Math.floor((ref - .15) * r), e = [];
+    for (let i = 0; i < 300; i++) { let s = 0; for (let j = 0; j < ms; j++) { const v = d[a + i * ms + j] || 0; s += v * v; } e.push(s); }
+    const top = Math.max(...e) * .15, i = e.findIndex(v => v > top);
+    return (a + i * ms) / r - ref;
+  });
+  A.marks = off; // til fejlsøgning
+  return Math.abs(off[0] - off[1]) < .005 && Math.abs(off[0]) < .12 ? (off[0] + off[1]) / 2 : 0;
+}
+const latency = () => { const o = A.ctx.outputLatency; return clamp(o > 0 ? o : (A.ctx.baseLatency || 0) + .012, 0, .4); }; // fra computeren til ørerne
+function startSong(from, fade) {
+  stopSong(); const c = A.ctx, s = A.src = c.createBufferSource(), b = from + A.shift; A.t0 = c.currentTime + .1; A.off = from; A.lat = latency(); clk.ok = false; if (g) g.t = from;
+  s.buffer = A.song; s.connect(A.in); const v = A.in.gain; v.cancelScheduledValues(0); v.setValueAtTime(fade ? .0001 : SONG.gain, c.currentTime); if (fade) v.linearRampToValueAtTime(SONG.gain, A.t0 + fade);
+  if (b >= 0) s.start(A.t0, b); else s.start(A.t0 - b, 0);
+}
+function stopSong() { if (A.src) { try { A.src.stop(); } catch (e) {} A.src.disconnect(); A.src = null; } }
+// Uret: ctx.currentTime går i små hop, så det glattes ud mod performance.now(). heard(ms) = hvor i sangen hans ører var på det tidspunkt.
+const clk = { c: 0, p: 0, ok: false, raw: 0, at: 0 }; // raw, at: hvornår lydkortets ur sidst flyttede sig
+function tick() {
+  const p = performance.now() / 1000, c = A.ctx.currentTime, e = clk.c + p - clk.p; if (!clk.ok || c !== clk.raw) { clk.raw = c; clk.at = p; }
+  clk.c = !clk.ok || Math.abs(c - e) > .07 ? c : e + (c - e) * .05; clk.p = p; clk.ok = true; A.lat += (latency() - A.lat) * .05;
+}
+const heard = ms => clk.c + ms / 1000 - clk.p - A.t0 + A.off - A.lat;
+function duck() { // en tone røg forbi: musikken lyder kort, som om en dør gik i
+  const t = A.ctx.currentTime; for (const [p, v, back] of [[A.dry.gain, .35, 1], [A.wet.gain, .75, 0]]) { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, .012); p.setTargetAtTime(back, t + .16, .07); }
+}
+function tone(f, at, dur, vol, type = 'sine', slide = 1) {
+  const c = A.ctx, t = c.currentTime + at, o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide !== 1) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
+  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(vol, t + .006); v.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(v); v.connect(A.sfx); o.start(t); o.stop(t + dur + .02);
+}
+const thump = strong => { if (A.lat < .07) { tone(strong ? 190 : 165, 0, .07, strong ? .12 : .08, 'sine', .5); tone(strong ? 1500 : 1100, 0, .018, .022, 'triangle', .6); } }; // fingeren mod strengen (kun på enheder, hvor det kan nå at lyde i takt)
+const pluck = (f, at, vol, dur = 1.1) => { tone(f, at, dur, vol, 'triangle'); tone(f * 2, at, dur * .45, vol * .35); tone(f * 3.01, at, dur * .2, vol * .16); }; // en lutstreng
+const strum = () => [155.6, 233.1, 311.1, 392, 466.2].forEach((f, i) => pluck(f, .02 + i * .045, .075)); // Es-dur, som sangen
+const chime = () => [1244.5, 1568, 1864.7, 2489].forEach((f, i) => tone(f, i * SONG.T / 2, .7, .05));
+function rap(at = 0) { // det banker på: tre slag på en tyk egedør, i takt med at døren ryster (se drawKnock)
+  for (const d of [0, .32, .65]) { const f = 138 + d * 14; tone(f, at + d, .17, .34, 'sine', .62); tone(f * 2.7, at + d, .09, .2, 'triangle', .7); tone(f * 6.3, at + d, .03, .07, 'triangle', .5); } // mellemtonerne skal kunne høres på en telefon
+}
+function fanfare() { // døren går op: en lille melodi på fløjte og lut (vores egen, i Es-dur som sangen)
+  const c = A.ctx, lp = c.createBiquadFilter(), v = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 2600; v.gain.value = .8; lp.connect(v); v.connect(A.sfx);
+  let at = .1; for (const [f, d] of [[466.2, .34], [622.3, .34], [698.5, .34], [784, .68], [698.5, .17], [622.3, .17], [698.5, .34], [466.2, .34], [622.3, 1.5]]) {
+    const t = c.currentTime + at, o = c.createOscillator(), o2 = c.createOscillator(), e = c.createGain(), e2 = c.createGain(), w = c.createOscillator(), wg = c.createGain(); at += d;
+    o.type = 'sine'; o2.type = 'triangle'; o.frequency.setValueAtTime(f * .985, t); o.frequency.linearRampToValueAtTime(f, t + .05); o2.frequency.value = f * 2; e2.gain.value = .16; w.frequency.value = 5.2; wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(f * .006, t + Math.min(d, .5)); w.connect(wg); wg.connect(o.frequency);
+    e.gain.setValueAtTime(.0001, t); e.gain.linearRampToValueAtTime(.13, t + .05); e.gain.setValueAtTime(.12, t + Math.max(.06, d * .75)); e.gain.linearRampToValueAtTime(.0001, t + d + .09); o.connect(e); o2.connect(e2); e2.connect(e); e.connect(lp); for (const q of [o, o2, w]) { q.start(t); q.stop(t + d + .12); }
+  }
+  [[155.6, .1], [233.1, .44], [311.1, .78], [196, 1.12], [311.1, 1.46], [174.6, 1.8], [233.1, 2.14], [155.6, 2.48], [233.1, 2.54], [311.1, 2.6], [392, 2.66]].forEach(([f, t]) => pluck(f, t, .07, 1.4));
+}
+
+// =============== RUNDEN ===============
+const LEAD = 1.75, RISE = .16; // sekunder fra dørtrin til ring · så langt (i dybde) toner de frem ude på vejen
+// I det stille lidt lettere efter hvert mislykket forsøg: færre pyntenoder og bredere tolerance (sekunder).
+const HELP = [{ lvl: 3, ok: .115 }, { lvl: 2, ok: .135 }, { lvl: 2, ok: .15 }, { lvl: 1, ok: .17 }], HARD = { lvl: 4, ok: .105 };
+let state = 'menu', g = null, clock = 0; // menu · play · pause · done · knock · win
+let fw = [], fwQ = [], bits = [], confetti = 0;
+const S = { t: 0, beat: 0, bar: 0, streak: 0, danger: 0, fire: .4, fw }; // det, de levende tegninger får at vide
+let flare = 0; // ilden blusser op, når det går rigtig godt
+
+async function newRound(hard) {
+  if (!A.song || newRound.busy) return; newRound.busy = true;
+  const from = state, ok = await wake(); newRound.busy = false; if (state !== from) return; // han trykkede på noget andet imens
+  if (!ok) { trouble = 'lyd'; return showStart(); }
+  load(); if (state === 'pause' && !store.won && g.t > 20 && g.hits < CONFIG.goal * g.notes.filter(n => n.t < g.t).length) { store.fails++; save(); } // en runde, han opgav, tæller også som et forsøg
+  const h = hard ? HARD : HELP[store.won ? 0 : Math.min(store.fails, 3)], notes = readChart(h.lvl); // st: 0 på vej · 1 holdes · 2 sluppet · 3 ramt · 4 forbi
+  notes.forEach((n, i) => { n.st = 0; n.ok = i < 6 && !hard ? .2 : h.ok; }); // de første toner er ekstra tålmodige, mens spillet lærer telefonens forsinkelse at kende
+  g = { hard: !!hard, notes, total: notes.length, need: Math.ceil(notes.length * CONFIG.goal - 1e-9), first: 0, t: -1, vt: -1, cal: store.cal, errs: [], hits: 0, perfect: 0, streak: 0, best: 0, run: 0, shown: 0, goal: false, half: false,
+    held: [null, null, null, null], down: [0, 0, 0, 0], press: [0, 0, 0, 0], glow: [0, 0, 0, 0], vib: [0, 0, 0, 0], fxs: [], says: [], banner: null, stop: 0, from: 0 };
+  while (warmQ.length) warmQ.shift()(); fingers.clear(); hideOverlay(); guardBack(); strum(); startSong(-.6, 0); state = 'play';
+  say('Spil i takt!', 2.3); if (document.hidden) pauseGame(); // han nåede at gå, mens lyden vågnede
+}
+const say = (text, dur = 1.6, gold) => { const b = g.banner; if (!gold && b && (b.gold || (b.keep && b.t < 1.3))) return; g.banner = { text, dur, gold, t: 0 }; }; // "Gavekortet er dit!" må ikke blive skubbet væk
+const mutter = (lane, text, col) => { g.says = g.says.filter(q => q.lane !== lane); g.says.push({ lane, text, col, t: 0 }); };
+
+function press(lane, ms) { // et tryk på en bane – ms er tidspunktet for selve berøringen
+  g.down[lane]++; g.press[lane] = 1; g.vib[lane] = Math.max(g.vib[lane], .35);
+  const t = heard(ms), j = t - g.cal; let hit = null, near = null;
+  for (let i = g.first; i < g.notes.length; i++) {
+    const n = g.notes[i], d = Math.abs(j - n.t); if (n.t > j + .5) break; if (n.lane !== lane) continue;
+    if ((n.st === 0 || n.st === 4) && d <= n.ok && (!hit || d < Math.abs(j - hit.t))) hit = n; // 4: billedet hakkede, men selve trykket kom i tide
+    if ((n.st === 0 || n.st === 4) && !n.tried && d < .27 && (!near || d < Math.abs(j - near.t))) near = n;
+  }
+  if (near) { near.tried = true; learn(t - near.t); }
+  if (hit) strike(hit, j - hit.t);
+  else if (near) mutter(lane, j < near.t ? 'For tidligt' : 'For sent', '#ffd9a8');
+  else { const n = g.notes.find(n => n.st === 2 && n.lane === lane && j < n.t + n.len); if (n) { n.st = 1; g.held[lane] = n; } else g.streak = 0; } // han tager fat i halen igen · et tryk midt i ingenting bryder rækken
+}
+function lift(lane) {
+  g.down[lane] = Math.max(0, g.down[lane] - 1); if (g.down[lane]) return;
+  const n = g.held[lane]; if (!n) return; g.held[lane] = null;
+  n.cut = g.vt; const left = n.t + n.len - (g.t - g.cal); n.st = left < .25 ? 3 : 2; if (left > .4) mutter(lane, 'Hold nede!', '#ffd9a8'); // sluppet lidt før tid er fint
+}
+// Telefoner er forskellige: medianen af hans egne afvigelser flytter i det stille midten af tolerancen (højtaler, bluetooth, reaktion).
+function learn(err) {
+  g.errs.push(err); if (g.errs.length > 13) g.errs.shift(); if (g.errs.length < 5) return;
+  const m = [...g.errs].sort((a, b) => a - b)[g.errs.length >> 1]; g.cal += (clamp(m, -.1, .2) - g.cal) * .35;
+}
+function strike(n, d) { // en tone er ramt
+  const perfect = Math.abs(d) <= .052; n.st = n.len ? 1 : 3; g.hits++; g.streak++; g.best = Math.max(g.best, g.streak); g.run = 0; if (perfect) g.perfect++;
+  g.glow[n.lane] = 1; g.vib[n.lane] = 1; g.fxs.push({ lane: n.lane, t: 0, grade: perfect ? 2 : 1 }); thump(perfect);
+  if (perfect) mutter(n.lane, 'Perfekt!', '#ffe79a');
+  if (n.len) g.held[n.lane] = n;
+  const s = g.streak;
+  if (s === 10) { say('10 i træk!'); salute(2); }
+  else if (s === 25) { say('25 i træk – hobbitterne danser!'); cheer(); salute(3, true); }
+  else if (s === 50) { say('50 i træk – ren trolddom!'); cheer(); salute(5, true); }
+  else if (s % 25 === 0) { say(s + ' i træk!'); cheer(); salute(5, true); }
+  else if (s > 10 && s % 5 === 0) salute(1);
+  if (!g.half && !store.won && g.hits >= g.need / 2) { g.half = true; if (s !== 10 && s !== 25) { say('Halvvejs til gavekortet!', 1.9); g.banner.keep = true; } }
+  if (!g.goal && g.hits >= g.need) goal();
+}
+function gone(n) { // tonen røg forbi
+  n.st = 4; g.run++; if (g.streak >= 10) mutter(n.lane, 'Åh nej!', '#ffb39c'); else mutter(n.lane, 'Forbi', '#ffb39c'); g.streak = 0; duck();
+}
+function goal() {
+  g.goal = true; chime(); cheer(); salute(9, true);
+  if (store.won || g.hard) return say(`${Math.round(CONFIG.goal * 100)} % – målet er nået!`, 2.6, true);
+  say('Gavekortet er dit!', 3.4, true); confetti = calm ? 0 : 1.6; load();
+  const pct = Math.floor(g.hits * 100 / g.total); Object.assign(store, { won: true, wonPct: pct, best: Math.max(store.best, pct), wonTry: store.tries + 1, wonDate: new Date().toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }) }); g.first1 = true; save(); winLink();
+}
+const BEAT = SONG.T * 3, toBeat = () => (1 - S.beat) * BEAT; // et slag er tre ottendedele
+const salute = (n, dragon) => { let at = clock + toBeat() - .18; if (at < clock) at += BEAT / 2; for (let i = 0; i < n; i++) fwQ.push({ at: at + i * BEAT / 2, kind: dragon && i === (n >> 1) ? 2 : i % 3 === 1 ? 1 : 0 }); }; // raketterne stiger i .18 s og springer på slaget
+const cheer = () => { flare = 1; };
+
+function step(dt) {
+  tick(); if (clk.p - clk.at > A.hang) { A.hang *= 2; A.stale = true; } if (A.stale || A.ctx.state !== 'running') return pauseGame(); // lyden er gået i stå
+  const now = heard(performance.now()); if (now - g.t > 1.2 && now > 3) return pauseGame(); // telefonen var væk et øjeblik: så må ingen toner gå tabt (den første kommer efter 3,4 sekunder)
+  g.t = now; g.vt = g.t - g.cal * .5; const j = g.t - g.cal;
+  for (let i = g.first; i < g.notes.length; i++) {
+    const n = g.notes[i]; if (n.t > j) break;
+    if (n.st === 0 && j > n.t + n.ok) gone(n);
+    else if (n.st === 1 && j >= n.t + n.len) { n.st = 3; g.held[n.lane] = null; g.glow[n.lane] = 1; g.fxs.push({ lane: n.lane, t: 0, grade: 2 }); }
+  }
+  while (g.first < g.notes.length && g.notes[g.first].t + g.notes[g.first].len < g.t - .8) g.first++;
+  for (let l = 0; l < 4; l++) { g.press[l] = g.down[l] ? 1 : Math.max(0, g.press[l] - dt * 11); g.glow[l] = g.held[l] ? Math.max(.3, g.glow[l] - dt * 4.5) : Math.max(0, g.glow[l] - dt * 4.5); g.vib[l] = g.held[l] ? 1 : Math.max(0, g.vib[l] - dt * 1.8); }
+  for (const f of g.fxs) f.t += dt; g.fxs = g.fxs.filter(f => f.t < .42);
+  for (const q of g.says) q.t += dt; g.says = g.says.filter(q => q.t < .6);
+  if (g.banner && (g.banner.t += dt) > g.banner.dur) g.banner = null;
+  if (!g.banner && g.stop < ROUTE.length && g.t > SONG.t0 + ROUTE[g.stop][0] * 6 * SONG.T - 1.3) { say(ROUTE[g.stop][1], 1.9); g.banner.calm = true; g.stop++; }
+  g.shown += (g.hits / g.total - g.shown) * Math.min(1, dt * 9);
+  S.danger += ((g.run >= 2 ? Math.min(1, g.run / 5) : 0) - S.danger) * Math.min(1, dt * 3);
+  if (g.t >= SONG.end) finish();
+}
+function finish() {
+  stopSong(); silence(false); state = 'done'; fingers.clear(); load(); store.tries++; g.pct = Math.floor(g.hits * 100 / g.total); const won = g.hits >= g.need, k = g.hard ? 'bestHard' : 'best';
+  g.record = store[k] > 0 && g.pct > store[k]; store[k] = Math.max(store[k], g.pct); store.cal = +g.cal.toFixed(3); if (!won && !store.won) store.fails++; if (g.first1) store.wonPct = g.pct; save(); winLink(); const knock = store.won && !store.seen; // døren er ikke åbnet endnu
+  if (won || knock) cheer();
+  if (knock) showKnock(); else showEnd(won);
+}
+function pauseGame() {
+  if (state !== 'play') return;
+  g.from = g.t; state = 'pause'; stopSong(); silence(false); fingers.clear();
+  for (let l = 0; l < 4; l++) { g.down[l] = 0; const n = g.held[l]; if (n) { n.st = 3; g.held[l] = null; } }
+  show(`<div class="card"><h2>Pause</h2><p>Lutten venter på dig.</p><button data-a="resume">Fortsæt</button><button class="alt" data-a="${g.hard ? 'hard' : 'start'}">Start forfra</button>${TEST ? '<br><button class="alt" data-a="skip">TEST: spring til slutningen</button>' : ''}</div>`);
+}
+async function resume() { // spoler lidt tilbage, så han kan finde takten igen
+  if (newRound.busy) return; newRound.busy = true; const ok = await wake(); newRound.busy = false; if (state !== 'pause') return;
+  if (!ok) { const p = ov.querySelector('p'); if (p) p.textContent = 'Musikken kan ikke spille lige nu. Er du i et opkald, så læg på først, og tryk på Fortsæt igen. Hjælper det ikke, så luk browseren helt, og åbn linket igen.'; return; } // runden bliver stående
+  hideOverlay(); startSong(Math.max(-.6, g.from - 2), .5); state = 'play'; say('Klar …', 1.6); if (document.hidden) pauseGame();
+}
+function skip() { // kun i test: lad som om målet er nået, og spil de sidste sekunder
+  for (const n of g.notes) if (n.t < 59) n.st = 3; g.hits = Math.max(g.hits, g.need); g.stop = ROUTE.length; g.from = 60; if (!g.goal) goal(); resume();
+}
+
+// >>> hall
+// =============== HALLEN: det stille billede og det levende lys ===============
+PICS.push('hall', 'fire', 'gleam');
+const hallAt = {fire: [104.0, 0.0, 296.0, 512.0], gleam: [354.0, 62.0, 46.0, 160.0]}; // hvor lysbillederne ligger (x, y, b, h i billedets egne mål; skrives af art/hall/hall.py)
+let hallBlue = 0; // sværdets skær kommer og går langsomt
+const hallFlick = t => .60 + .20 * Math.sin(t * 6.7 + 2 * Math.sin(t * 2.9)) + .12 * Math.sin(t * 13.1 + 1.4 * Math.sin(t * 5.3)) + .08 * Math.sin(t * 1.7); // urolig ild, 0…1
+const hallHalo = c => { const q = c.createRadialGradient(0, 0, 1, 0, 0, 30); q.addColorStop(0, 'rgba(250,196,110,.60)'); q.addColorStop(.3, 'rgba(240,176,92,.26)'); q.addColorStop(1, 'rgba(230,160,80,0)'); c.fillStyle = q; c.fillRect(-30, -30, 60, 60); };
+function hallFlame(c, x, y, h, t) { // en lille levende flamme med foden i (x, y)
+  const s = Math.sin(t * 3.1) * .5 + Math.sin(t * 7.7) * .3, k = h * (1 + .10 * Math.sin(t * 9.3) + .07 * Math.sin(t * 5.1)), a = c.globalAlpha; c.globalAlpha = a * (.42 + .10 * Math.sin(t * 8.3)); c.drawImage(sprite('hallHalo', 60, 60, hallHalo, .5), x - 3.4 * h, y - 3.9 * h, 6.8 * h, 6.8 * h); c.globalAlpha = a;
+  for (const [w, q, f] of [[.24, 1, 'rgba(205,122,44,.85)'], [.15, .74, 'rgba(255,238,190,.96)']]) { c.fillStyle = f; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - k * w * 1.5, y - k * .12, x - k * w * .9, y - k * q * .55, x + s * h * .13, y - k * q); c.bezierCurveTo(x + k * w * .9, y - k * q * .5, x + k * w * 1.5, y - k * .12, x, y); c.fill(); }
+}
+function drawHall(c) { c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(pic('hall'), 0, L.DY - 50, 400, 900); c.restore(); }
+function drawHallLive(c, S) {
+  hallBlue += (clamp(S.danger || 0, 0, 1) - hallBlue) * .07; const f = (S.fire === undefined ? .4 : S.fire) * (1 - .5 * hallBlue), t = S.t; // når orkerne nærmer sig, synker ilden, og sværdet lyser
+  c.save(); c.translate(0, L.DY - 50);
+  c.globalAlpha = clamp((.12 + .88 * f) * hallFlick(t), 0, 1); c.drawImage(pic('fire'), ...hallAt.fire); c.globalAlpha = 1;
+  hallFlame(c, 118.1, 101.2, 5.4, t); hallFlame(c, 302.5, 188.3, 3.6, t + 9);
+  if (hallBlue > .02) { c.globalAlpha = hallBlue * (.86 + .14 * Math.sin(t * 2.3)); c.drawImage(pic('gleam'), ...hallAt.gleam); }
+  c.restore();
+}
+// <<< hall
+
+// >>> view
+// =============== UDSIGTEN: sne, røg, lys i ruderne og Gandalfs fyrværkeri uden for den runde dør ===============
+// Alt måles i billedets egne mål (400 × 900): døren er rund om (200, 187), vinduet om (330, 160).
+const VIEW_SMOKE = [[163.4, 159.4, 1], [205.7, 161, .6], [317.8, 160.6, .8]]; // skorstene: x, y, størrelse
+const VIEW_LAMPS = [[163.4, 180.5, 2.7], [172.9, 179.5, 1.8], [208.8, 165.3, 1.4], [309.5, 172.6, 2.1], [301.9, 173, 1.3]]; // oplyste ruder: x, y, radius
+const VIEW_STAR = [189.5, 120.6];
+const VIEW_SKY = [[120, 149], [140, 150.4], [158, 153.4], [170, 156.2], [196, 156.8], [212, 153.8], [240, 151.2], [280, 149]]; // her begynder bakkerne
+const viewSeed = s => () => (s = s * 16807 % 2147483647) / 2147483647;
+// Snefnug i tre dybder: tæt på er de store, langsomme og få. [antal, radius, fald pr. sekund, sving, dækning]
+const viewSnow = [[122, 110, 156, 154, [[74, .34, 9.6, .8, .72], [30, .60, 8, 1.7, .82], [8, 1.2, 6.3, 3.2, .85]]], [290, 120, 76, 80, [[24, .34, 9.6, .8, .72], [10, .60, 8, 1.7, .82], [3, 1.15, 6.3, 3, .85]]]].map(([x, y, w, h, deep], i) => {
+  const r = viewSeed(71 + i); return { x, y, w, h, deep: deep.map(([n, size, v, sway, a], d) => ({ a, d, all: Array.from({ length: n }, () => ({ x: r() * w, y: r() * h, v: v * (.8 + .4 * r()), s: sway * (.6 + .8 * r()), f: .35 + .5 * r(), p: r() * TAU, r: size * (.75 + .55 * r()) })) })) };
+});
+let viewT = 0, viewDrift = 0; // vinden: lidt mere sus i sneen, når det går skidt
+function viewClip(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); } // åbningerne er målt i den malede hal, en smule til den sikre side
+const viewFlake = d => sprite('view-flake' + d, 4, 4, c => { // et fnug er en klat bart papir, ikke en kugle
+  const r = viewSeed(5 + d); for (let i = 0; i < 7; i++) { c.fillStyle = `rgba(250,246,236,${d < 2 ? .5 : .24})`; c.beginPath(); c.arc((r() - .5) * .9, (r() - .5) * .9, (d < 2 ? 1.15 : .8) + r() * .6, 0, TAU); c.fill(); }
+}, d < 2 ? 1 : 1.5);
+const viewPuff = () => sprite('view-puff', 10, 10, c => {
+  const r = viewSeed(31); for (let i = 0; i < 16; i++) { const a = r() * TAU, q = r() * 2.1, x = Math.cos(a) * q, y = Math.sin(a) * q, s = 1.4 + r() * 1.5, g = c.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, 'rgba(236,231,221,.17)'); g.addColorStop(1, 'rgba(236,231,221,0)'); c.fillStyle = g; c.fillRect(-5, -5, 10, 10); }
+}, 1.5);
+const viewGlow = () => sprite('view-glow', 20, 20, c => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 10); g.addColorStop(0, 'rgba(255,214,140,.9)'); g.addColorStop(.3, 'rgba(255,204,124,.42)'); g.addColorStop(1, 'rgba(255,196,110,0)'); c.fillStyle = g; c.fillRect(-10, -10, 20, 20); });
+function viewSnowfall(c, w, t) {
+  for (const l of w.deep) { const im = viewFlake(l.d), near = 1 + l.d * .55; c.globalAlpha = l.a;
+    for (const f of l.all) { const x = (f.x + viewDrift * near + Math.sin(t * f.f + f.p) * f.s) % w.w, y = (f.y + t * f.v) % w.h; c.drawImage(im, w.x + (x < 0 ? x + w.w : x) - f.r * 1.4, w.y + y - f.r * 1.4, f.r * 2.8, f.r * 2.8); } }
+  c.globalAlpha = 1;
+}
+function viewSmoke(c, i, t) { // en tråd af røg, der løfter sig og bliver væk i himlen
+  const [x, y, k] = VIEW_SMOKE[i], im = viewPuff();
+  for (let j = 0; j < 13; j++) { const q = (t * .062 + j / 13 + i * .37) % 1, s = (1.5 + 7 * q) * k, sx = x + (7.5 * Math.pow(q, 1.5) + Math.sin(t * .42 - q * 5 + i * 2) * 1.5 * q) * k, sy = y - 25 * q * k; c.globalAlpha = Math.min(1, q * 14) * Math.pow(1 - q, 1.25) * .82; c.drawImage(im, sx - s, sy - s * 1.25, s * 2, s * 2.5); }
+  c.globalAlpha = 1;
+}
+// ---------- fyrværkeri: fine streger og prikker af guld og blæk, malet én gang og siden kun flyttet ----------
+const viewTone = (h, a, deep) => h > 20 && h < 60 ? `rgba(${h < 40 ? deep ? '142,66,30' : '228,142,78' : deep ? '158,92,34' : '236,176,84'},${a})` : `hsla(${h},${h < 100 ? 36 : h > 300 ? 56 : 48}%,${deep ? 31 : h < 100 ? 48 : h > 300 ? 50 : 60}%,${a})`; // en lys og en mørk tone: guldet ses på det blå, det mørke på det gyldne
+const viewDot = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+const viewSpark = (c, x, y, r, hue) => { viewDot(c, x, y, r, viewTone(hue, .85, true)); viewDot(c, x - .04, y - .05, r * .74, viewTone(hue, 1)); viewDot(c, x - .08, y - .1, r * .42, 'rgba(255,246,220,1)'); };
+const viewBurst = (hue, part) => sprite('view-burst' + hue + '-' + part, 48, 48, c => { // del 0: stregerne, 1 og 2: spidserne (skiftevis, så de kan glitre)
+  const r = viewSeed(17 + hue), n = 34; c.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const a = (i + r() * .9) / n * TAU, l = i % 4 === 3 ? 10 + 3 * r() : 16.5 + 4.5 * r(), ink = i % 7 === 2, h = i % 3 ? hue : 28, dx = Math.cos(a), dy = Math.sin(a), bend = 1.1 + .8 * r(), at = q => [dx * l * q, dy * l * q + bend * q * q * 1.6];
+    if (part === 0) { for (let k = 0; k < 6; k++) { const q0 = .24 + k * .115 + r() * .02, [x0, y0] = at(q0), [x1, y1] = at(q0 + .09); if (r() < .1) continue; c.lineWidth = .46 + .09 * k; c.strokeStyle = ink ? `rgba(46,40,52,${.3 + .1 * k})` : viewTone(h, .42 + .1 * k, k % 3); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+      if (!ink) for (let k = 0; k < 2; k++) { const [x, y] = at(.2 + .5 * r()); viewDot(c, x + (r() - .5), y + (r() - .5), .16 + .12 * r(), 'rgba(255,236,190,.7)'); } }
+    else if (part === 1 + i % 2) { const [x, y] = at(1), u = r(); if (ink) viewDot(c, x, y, .45 + .2 * u, 'rgba(46,40,52,.75)'); else viewSpark(c, x, y, 1.12 + .42 * u, h); }
+  }
+});
+const viewWillow = part => sprite('view-willow' + part, 48, 60, c => { // guldregn: lange tråde, der bøjer sig og drysser ned
+  const r = viewSeed(23); c.lineCap = 'round';
+  for (let i = 0; i < 25; i++) { const a = -Math.PI / 2 + (i - 12) / 12 * 1.95 + (r() - .5) * .16, v = 12 + 8 * r(), fall = 14 + 9 * r(), at = q => { const e = 1 - Math.pow(1 - q, 1.8); return [Math.cos(a) * v * e, -9 + Math.sin(a) * v * .8 * e + fall * q * q]; };
+    for (let k = 1; k < 20; k++) { const q = k / 20, [x, y] = at(q), [x1, y1] = at(q + .034), u = r(); if (u < .08) continue; if (part === 0) { c.lineWidth = .4 + .3 * q; c.strokeStyle = i % 6 === 4 ? `rgba(48,40,48,${.3 + .4 * q})` : viewTone(28, .4 + .5 * q, k % 3 !== 1); c.beginPath(); c.moveTo(x, y); c.lineTo(x1, y1); c.stroke(); } else if (k > 8 && u > .6) viewSpark(c, x, y, .6 + .5 * q * u, 28); } }
+});
+// Alt det malede gøres klar lidt ad gangen, ét billede pr. kald, så det første fyrværkeri ikke hakker
+const VIEW_HUES = [28, 45, 85, 205, 350], viewReady = [viewGlow, viewPuff, ...[0, 1, 2].map(d => () => viewFlake(d)), ...[0, 1].map(p => () => viewWillow(p)), ...VIEW_HUES.flatMap(h => [0, 1, 2].map(p => () => viewBurst(h, p)))];
+let viewTurn = 0;
+const viewHue = h => VIEW_HUES.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a);
+function viewFirework(c, f, t) {
+  const b = f.age - .18, x = -13 + f.x * .85, y = -53 + (f.y + 47) * .75; // raketten stiger i .18 s og springer så; helst til venstre for egen, hvor himlen er fri
+  if (b < 0) { const q = 1 + b / .18; for (let k = 0; k < 5; k++) viewDot(c, x + Math.sin(k * 2 + q * 5) * .25, y + 26 * Math.pow(1 - Math.max(0, q - k * .08), 1.6), .55 - k * .08, k ? 'rgba(222,176,92,.6)' : 'rgba(255,240,204,.98)'); return; }
+  const k = 1 - Math.exp(-4.6 * b), g = viewGlow(), s = 27 * (.5 + k); c.globalAlpha = .72 * Math.exp(-6 * b); c.drawImage(g, x - s, y - s, 2 * s, 2 * s);
+  if (f.kind === 1) { const e = 1 - Math.exp(-3.2 * b), w = 24 * e, h = 30 * (e * .74 + b * .26), y0 = y - h + 9 * e; for (let p = 0; p < 2; p++) { c.globalAlpha = clamp((1.32 - b) / .6, 0, 1) * (p ? .8 + .2 * Math.sin(t * 27) : 1); c.drawImage(viewWillow(p), x - w, y0, 2 * w, 2 * h); } }
+  else { const hue = viewHue(f.hue), w = 28 * k * (1 + .05 * b), d = 4.5 * b * b, fade = clamp((1.32 - b) / .55, 0, 1); c.globalAlpha = clamp(1.35 - b * 1.25, 0, 1); c.drawImage(viewBurst(hue, 0), x - w, y - w + d, 2 * w, 2 * w); for (let p = 1; p < 3; p++) { c.globalAlpha = fade * (.84 + .16 * Math.sin(t * 29 + p * 3.1)); c.drawImage(viewBurst(hue, p), x - w, y - w + d, 2 * w, 2 * w); } }
+  c.globalAlpha = 1;
+}
+// Dragen: et lille vingeslag af blæk og gnister, som Gandalf lavede dem. Vingen har tre stillinger: oppe, vandret, nede
+const VIEW_WINGS = [[[2, -1.2], [.2, -6], [3.4, -11], [.8, -17.4], [-6.2, -14.6], [-9.8, -9], [-7.4, -3], [-3, 0]], [[2, -1.2], [-.4, -4], [2.6, -6.4], [-4.4, -10.4], [-9.8, -7.9], [-11.6, -4.4], [-8, -1.2], [-3, .1]], [[2, -.8], [.6, 3], [3.6, 6.8], [.4, 13.2], [-5.6, 11.2], [-9, 7], [-7, 2.8], [-3, .5]]];
+const VIEW_SPINE = [[-19, 1.6], [-16.4, 3.6], [-13, 4.2], [-9.4, 3], [-6, 1.2], [-2.6, .2], [.6, 0], [3.6, -.3], [6, -1.6], [7.8, -3.8], [9.8, -5.2]], VIEW_GIRTH = [.05, .25, .45, .7, 1.05, 1.5, 1.75, 1.5, .95, .7, .75];
+function viewWing(c, w, far) { // huden mellem fingrene
+  c.beginPath(); c.moveTo(w[0][0], w[0][1]); c.quadraticCurveTo(w[1][0] - .6, w[1][1], w[2][0], w[2][1]); c.quadraticCurveTo((w[2][0] + w[3][0]) / 2 + .8, (w[2][1] + w[3][1]) / 2, w[3][0], w[3][1]);
+  for (let i = 4; i < 8; i++) { const mx = (w[i - 1][0] + w[i][0]) / 2, my = (w[i - 1][1] + w[i][1]) / 2; c.quadraticCurveTo(mx + (w[2][0] - mx) * .26, my + (w[2][1] - my) * .26, w[i][0], w[i][1]); } c.closePath(); c.fillStyle = far ? '#4a4252' : '#3d3440'; c.fill();
+}
+function viewDragon(c, f, t) {
+  const b = f.age, q = clamp(b / 1.5, 0, 1), flap = Math.cos(b * 12.6), a = clamp(b / .14, 0, 1) * clamp((1.5 - b) / .34, 0, 1), big = .80 + .34 * q, amp = i => (i < 6 ? (6 - i) * .24 : 0), lean = -.30 + .55 * q, fx = -7 + f.x * .35, fy = -48 + (f.y + 47) * .3, px = fx - 27 + 50 * q, py = fy + 4 - 11 * Math.sin(q * 2.5) + 1.2 * flap;
+  c.save(); c.translate(px, py); c.rotate(lean); c.scale(big, big); c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = .42 * a; c.drawImage(viewGlow(), -24, -21, 48, 42);
+  const pose = (u, dx, k) => { const [A, B] = u > 0 ? [VIEW_WINGS[1], VIEW_WINGS[0]] : [VIEW_WINGS[1], VIEW_WINGS[2]], m = Math.abs(u); return A.map((p, i) => [(p[0] + (B[i][0] - p[0]) * m - 2) * k + 2 + dx, (p[1] + (B[i][1] - p[1]) * m) * k]); }, near = pose(flap, 0, 1), far = pose(clamp(flap * .92 + .12, -1, 1), 1.5, .86), sp = VIEW_SPINE.map(([x, y], i) => [x, y + amp(i) * Math.sin(b * 12.6 - i * .6)]);
+  const gold = (w, n) => { c.setLineDash([.01, n]); c.lineWidth = w; }, ribs = w => { c.beginPath(); c.moveTo(w[0][0], w[0][1]); c.quadraticCurveTo(w[1][0] - .6, w[1][1], w[2][0], w[2][1]); for (let i = 3; i < 7; i++) { c.moveTo(w[2][0], w[2][1]); c.quadraticCurveTo((w[2][0] + w[i][0]) / 2 + .6, (w[2][1] + w[i][1]) / 2 - .5, w[i][0], w[i][1]); } };
+  c.globalAlpha = .42 * a; viewWing(c, far, true); c.globalAlpha = .9 * a; c.strokeStyle = '#d99a45'; gold(.42, 1.05); ribs(far); c.stroke();
+  c.setLineDash([]); c.globalAlpha = .82 * a; c.fillStyle = '#372f3a'; c.beginPath(); sp.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y - VIEW_GIRTH[i])); c.lineTo(11.3, -6.1); c.lineTo(14.6, -5.1); c.lineTo(11.9, -4.7); c.lineTo(14, -3.6 + .3 * flap); c.lineTo(10.4, -4.1); for (let i = sp.length - 1; i >= 0; i--) c.lineTo(sp[i][0], sp[i][1] + VIEW_GIRTH[i] * .8); c.closePath(); c.fill(); // kroppen, halsen og gabet
+  c.lineWidth = .45; c.strokeStyle = '#372f3a'; c.beginPath(); c.moveTo(10.2, -5.9); c.lineTo(8, -7.5); c.moveTo(10.8, -6); c.lineTo(9.2, -8); c.moveTo(-1.6, 1.2); c.quadraticCurveTo(-3.4, 3.4, -5.4, 3); c.moveTo(3.4, 1); c.quadraticCurveTo(3.4, 2.9, 5, 3.2); c.moveTo(-19, 1.6); c.lineTo(-21.2, .2); c.lineTo(-20.4, 2.6); c.closePath(); c.fill(); c.stroke(); // horn, ben og halespids
+  c.globalAlpha = .55 * a; viewWing(c, near); c.globalAlpha = a; c.strokeStyle = '#e6ab4c'; gold(.56, .95); ribs(near); c.stroke(); c.strokeStyle = '#ffe9ba'; gold(.42, 1.9); c.beginPath(); sp.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y - VIEW_GIRTH[i] * .9)); c.lineTo(11, -6); c.stroke(); c.strokeStyle = '#e6ab4c'; gold(.44, 1.25); c.beginPath(); sp.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y + VIEW_GIRTH[i] * .5)); c.stroke(); c.setLineDash([]); viewDot(c, 11.3, -5.35, .3, '#fff2cf');
+  const fire = clamp((b - .62) / .12, 0, 1) * clamp((1.24 - b) / .2, 0, 1); if (fire > .01) { c.globalAlpha = .9 * a * fire; for (let i = 0; i < 15; i++) { const u = (i / 15 + b * 2.3) % 1; viewDot(c, 14.6 + 10 * u, -4.4 + (((i * 7) % 5) - 2) * .62 * u + 1.4 * u * u, .5 * (1.1 - u), i % 3 ? '#e9a848' : '#fff0c8'); } }
+  c.restore(); c.fillStyle = '#e6b45e'; // gnister bag den
+  for (let i = 0; i < 22; i++) { const o = .05 + i * .045; if (o > b) break; const u = clamp((b - o) / 1.5, 0, 1); c.globalAlpha = .85 * a * (1 - o); c.beginPath(); c.arc(fx - 36 + 50 * u + Math.sin(i * 5.1) * 2.6, fy + 7 - 11 * Math.sin(u * 2.5) + 8 * o * o + Math.cos(i * 3.7) * 2.6, .46 * (1.05 - o), 0, TAU); c.fill(); } c.globalAlpha = 1;
+}
+function drawViewLive(c, S) {
+  const t = S.t, fw = S.fw || [], dt = clamp(t - viewT, 0, .1); viewT = t; viewReady[viewTurn++ % viewReady.length](); viewDrift += dt * (1.3 + 7 * (S.danger || 0)); if (viewDrift > 1e5) viewDrift = 0;
+  c.save(); c.translate(0, L.DY - 50); c.save(); viewClip(c, 199.8, 185.5, 69.1);
+  c.globalAlpha = .55 + .22 * Math.sin(t * 1.7) + .12 * Math.sin(t * 4.3); viewDot(c, VIEW_STAR[0], VIEW_STAR[1], .55, '#fffaea'); c.globalAlpha = 1; // den første stjerne
+  let flash = 0; for (const f of fw) if (f.kind !== 2 && f.age > .18) flash = Math.max(flash, Math.exp(-7 * (f.age - .18)));
+  if (flash > .02) { c.globalAlpha = .13 * flash; c.fillStyle = '#ffe2a6'; c.fillRect(126, 111, 148, 150); c.globalAlpha = 1; } // skæret på sneen
+  if (fw.length) { c.save(); c.beginPath(); c.moveTo(120, 105); for (const p of VIEW_SKY) c.lineTo(p[0], p[1]); c.lineTo(280, 105); c.closePath(); c.clip(); c.translate(200, 187); for (const f of fw) if (f.kind !== 2 && f.age >= 0 && f.age < 1.5) viewFirework(c, f, t); c.restore(); }
+  viewSmoke(c, 1, t); viewSmoke(c, 0, t); const g = viewGlow(); for (let i = 0; i < 3; i++) viewLamp(c, g, i, t);
+  for (const f of fw) if (f.kind === 2 && f.age >= 0 && f.age < 1.5) { c.save(); c.translate(200, 187); viewDragon(c, f, t); c.restore(); }
+  viewSnowfall(c, viewSnow[0], t); c.restore();
+  c.beginPath(); c.rect(292, 122, 35.5, 36.2); c.rect(332.4, 122, 35.2, 36.2); c.rect(292, 161.9, 35.5, 38); c.rect(332.4, 161.9, 35.2, 38); c.clip(); viewClip(c, 330.8, 160, 34.9); viewClip(c, 321.5, 160, 37); // sprosserne bliver foran
+  viewSmoke(c, 2, t); for (let i = 3; i < 5; i++) viewLamp(c, g, i, t); viewSnowfall(c, viewSnow[1], t); c.restore();
+}
+function viewLamp(c, g, i, t) { const [x, y, r] = VIEW_LAMPS[i], s = r * 3.1; c.globalAlpha = .17 + .07 * Math.sin(t * 2.3 + i * 2.1) + .05 * Math.sin(t * 5.9 + i); c.drawImage(g, x - s, y - s, 2 * s, 2 * s); c.globalAlpha = 1; }
+// <<< view
+
+// >>> neck
+// ===================== neck.js — luttens hals og krop, bånd, strenge og farven på en bane =====================
+// neck.webp (1200 × 1725) er malet til L.HIT − L.VY = 480, fra s = .222 (skruekassen på dørtrinnet) til s = 1.42.
+// Selve halsen ligger fladt og strækkes i højden; hovedet (billedets øverste 112 rækker) står op og strækkes næsten ikke.
+// neckbits.webp: et enkelt og et dobbelt tarmbånd og den våde lavering (kun dens gennemsigtighed bruges).
+PICS.push('neck', 'neckbits');
+const NECK_NUT = .222 + 112 / 1440;          // her mødes hals og hoved (s = .3, lige foran sadlen)
+const NECK_END = 1.085, NECK_BRIDGE = 1.366; // her holder gribebrættet op · her ender strengene ved stolen
+const NECK_GAUGE = [.86, .76, .66, .57];     // strengenes halve tykkelse, fra bas til diskant
+function drawNeck(c) {
+  const k = L.HIT - L.VY, m = c.getTransform ? c.getTransform().d || 1 : 1, y = Math.round((L.VY + k * NECK_NUT) * m) / m, q = Math.pow(k / 480, .3), im = pic('neck'); // samlingen lægges på en hel pixel, så den ikke ses
+  c.drawImage(im, 0, 0, 1200, 112, 0, y - 112 / 3 * q, W, 112 / 3 * q); c.drawImage(im, 0, 112, 1200, 1613, 0, y, W, L.VY + k * 1.42 - y);
+}
+function drawFret(c, u, strong) { // et bånd af tarm; det glider ind under klangbunden, hvor gribebrættet holder op
+  const s = sAt(u); if (s > NECK_END) return; const a = c.globalAlpha, h = (strong ? 8 : 7) * s, fade = Math.min(1, (NECK_END - s) * 26, (s - .3) * 60);
+  if (fade <= 0) return; c.globalAlpha = a * fade * (strong ? .95 : .62); c.drawImage(pic('neckbits'), 0, strong ? 24 : 0, 1068, strong ? 24 : 21, W / 2 - 178 * s, yAt(u) - h * .4, 356 * s, h); c.globalAlpha = a;
+}
+function neckString(c, x0, y0, x1, y1, w0, w1, bend) { // en streng: smal i det fjerne, bredere hos spilleren; bend = udsving på midten
+  const q = .62, mx = lerp(x0, x1, q) + bend * 2, my = lerp(y0, y1, q), mw = lerp(w0, w1, q); c.beginPath(); c.moveTo(x0 - w0, y0); c.quadraticCurveTo(mx - mw, my, x1 - w1, y1); c.lineTo(x1 + w1, y1); c.quadraticCurveTo(mx + mw, my, x0 + w0, y0); c.fill();
+}
+function drawStrings(c, vib, t) {
+  const k = L.HIT - L.VY, s1 = Math.min(NECK_BRIDGE, (H + 3 - L.VY) / k), y0 = L.FAR - 2, y1 = L.VY + k * s1, a = c.globalAlpha;
+  for (let l = 0; l < 4; l++) {
+    const X = (l - 1.5) * L.LANE, w = NECK_GAUGE[l], v = vib[l], x0 = W / 2 + X * L.S0, x1 = W / 2 + X * s1, w0 = w * .32, w1 = w * s1; let b = 0;
+    if (v > .02) { c.fillStyle = '#cdb88f'; c.globalAlpha = a * .2; b = 2.6 * v; for (let i = -1; i < 2; i += .5) if (i) neckString(c, x0, y0, x1, y1, w0, w1, b * i); b *= Math.sin(t * 83 + l * 2); } // den dirrer
+    c.fillStyle = '#5d4835'; c.globalAlpha = a * .62; neckString(c, x0, y0, x1, y1, w0, w1, b);                                          // skyggesiden, til venstre
+    c.fillStyle = '#d3c099'; c.globalAlpha = a * .84; neckString(c, x0 + .1, y0, x1 + w1 * .3, y1, w0 * .8, w1 * .62, b);                 // lyset fra ilden, til højre
+  }
+  c.globalAlpha = a;
+}
+const NECK_WASH = [0, 1, 2, 3].map(l => ['neck-wash' + l, q => { // laveringen farvet i banens farve: lysest ved strengens anslag
+  q.drawImage(pic('neckbits'), 0, 60, 200, 749, -50, -94, 100, 188); q.globalCompositeOperation = 'source-in';
+  const g = q.createLinearGradient(0, -94, 0, 94); g.addColorStop(.5, COL[l].base); g.addColorStop(.92, COL[l].light); q.fillStyle = g; q.fillRect(-50, -94, 100, 188);
+}]);
+function drawLaneGlow(c, lane, a) { // en våd lavering, der flyder ud i banen og tørrer væk igen
+  const k = L.HIT - L.VY, s0 = .34, ds = 749 / 960, w = sprite(NECK_WASH[lane][0], 100, 188, NECK_WASH[lane][1], 1), X = (lane - 1.5) * L.LANE, g = c.globalAlpha; c.save(); c.globalAlpha = g * Math.min(1, a) * .62; c.transform(1, 0, X * ds / 188, k * ds / 188, W / 2 + X * s0, L.VY + k * s0); c.drawImage(w, -50, 0, 100, 188); c.restore();
+}
+// <<< neck
+
+// >>> tokens
+// ===================== tokens.js — træskiver, ringe, haler og farveklatter (billedet males af art/tokens/make.py) =====================
+PICS.push('tokens');
+const TOK = { n00: [852, 654, 248, 173, 124.0, 85.0], n01: [1115, 1052, 142, 100, 71.2, 49.4], n02: [729, 1252, 86, 60, 43.0, 30.0], n10: [852, 831, 245, 173, 124.0, 85.0], n11: [584, 1252, 141, 100, 71.2, 49.4], n12: [147, 1293, 85, 60, 43.0, 30.0], n20: [852, 476, 241, 174, 118.0, 85.0], n21: [4, 1229, 139, 100, 68.2, 49.4], n22: [729, 1316, 83, 60, 41.0, 30.0], n30: [270, 878, 249, 172, 125.0, 85.0], n31: [1115, 1294, 142, 99, 71.2, 49.4], n32: [147, 1229, 86, 60, 43.0, 30.0], p00: [584, 915, 264, 171, 133.0, 80.0], p01: [1115, 776, 215, 134, 108.0, 65.0], p10: [852, 1008, 259, 170, 130.0, 80.0], p11: [1115, 1156, 212, 134, 106.0, 65.0], p20: [4, 878, 262, 172, 131.0, 80.0], p21: [1115, 637, 212, 135, 106.0, 65.0], p30: [4, 1054, 265, 171, 132.0, 80.0], p31: [1115, 914, 215, 134, 107.0, 65.0], e0: [852, 1182, 225, 158, 118.0, 75.0], e1: [1115, 476, 182, 157, 97.0, 75.0], e2: [273, 1054, 227, 160, 115.0, 76.0], e3: [273, 1218, 225, 156, 104.0, 74.0], s00: [4, 4, 60, 870], s01: [68, 4, 60, 870], s10: [196, 4, 60, 870], s11: [132, 4, 60, 870], s20: [260, 4, 60, 870], s21: [324, 4, 60, 870], s30: [452, 4, 60, 870], s31: [388, 4, 60, 870], s02: [516, 4, 60, 870], h00: [580, 4, 30, 435], h01: [580, 443, 30, 435], h10: [648, 476, 30, 435], h11: [614, 476, 30, 435], h20: [682, 476, 30, 435], h21: [716, 476, 30, 435], h30: [750, 476, 30, 435], h31: [784, 476, 30, 435], h02: [818, 476, 30, 435], b: [614, 4, 720, 468], l0: [524, 929, 52, 38, 26.0, 19.0], l1: [524, 971, 52, 38, 26.0, 19.0], g: [584, 1090, 246, 158, 126.0, 72.0], k: [524, 882, 56, 43, 28.0, 20.0], q: [3.0, 1.7, 1.0], bq: 1.6, bw: 240, bh: 156, bn: 9, sc: 120, sl: 640, so: 108, sk: 600 };
+// Hvert felt: [x, y, bredde, højde, nulpunktets x og y] i billedpunkter. n<bane><størrelse> skive · p<bane>0 ring i hvile · p<bane>1 hulningen, når den er trykket ned · e<bane> glød · s<bane><0 kommer, 1 holdes> og s02 (tabt) hale, h… det samme i halv størrelse: sc tør begyndelse, sl gentages, so ekstra, sk billedpunkter pr. dybde · b farveklat (3 × 3 billeder) · g bladguld · l0, l1 blade · k prop til tastens bogstav
+const tokCut = (c, r, x, y, k) => c.drawImage(pic('tokens'), r[0], r[1], r[2], r[3], x - r[4] / k, y - r[5] / k, r[2] / k, r[3] / k); // k = billedpunkter pr. enhed
+const TOKN = [0, 1, 2, 3].map(l => [0, 1, 2].map(i => TOK['n' + l + i])), TOKP = [0, 1, 2, 3].map(l => [TOK['p' + l + 0], TOK['p' + l + 1], TOK['e' + l]]);
+function drawNote(c, lane, s, o) { // tre særskilt malede størrelser; lige omkring skiftet blandes de
+  const a0 = c.globalAlpha, q = TOK.q, one = (i, a) => { c.globalAlpha = a0 * a; tokCut(c, TOKN[lane][i], 0, 2.2 * s, q[i] / s); };
+  if (s < .42) one(2, 1); else if (s < .5) { one(2, 1); one(1, (s - .42) / .08); } else if (s < .68) one(1, 1); else if (s < .78) { one(1, 1); one(0, (s - .68) / .1); } else one(0, 1);
+  c.globalAlpha = a0;
+}
+function drawPad(c, lane, press, glow, label) {
+  const x = xAt(lane, 1), y = L.HIT, a0 = c.globalAlpha, P = TOKP[lane]; tokCut(c, P[0], x, y, 3);
+  if (press > .02) { c.globalAlpha = a0 * Math.min(1, press); tokCut(c, P[1], x, y, 3); }
+  if (glow > .02) { const op = c.globalCompositeOperation; c.globalCompositeOperation = 'lighter'; c.globalAlpha = a0 * Math.pow(Math.min(1, glow), .7) * .68; tokCut(c, P[2], x, y, 3); c.globalCompositeOperation = op; }
+  c.globalAlpha = a0;
+  if (label) { // tastens bogstav, brændt ind i en lille ahornprop i ringen, så det kan læses på både mørkt og lyst træ
+    const lx = x + (lane - 1.5) * 4.1, ly = y + 25; tokCut(c, TOK.k, lx, ly, 3); c.font = '700 8.6px ' + (typeof SERIF === 'string' ? SERIF : 'serif'); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#4a3222'; c.fillText(label, lx, ly + (label === 'J' ? 2 : 2.9));
+  }
+}
+// Halen: et penselstrøg, der lægges i korte skiver ned ad banen. Banen er en ret linje fra forsvindingspunktet, så én skråstilling er nok til dem alle.
+const TOKS = ['s', 'h'].map(k => [0, 1, 2].map(s => [0, 1, 2, 3].map(l => TOK[k + (s === 2 ? 0 : l) + s]))); // [nær, fjern][tilstand][bane]
+function drawRibbon(c, lane, u0, u1, state, t) {
+  const img = pic('tokens'), dy = L.HIT - L.VY, a0 = c.globalAlpha, m = (lane - 1.5) * L.LANE / dy, rim = L.HIT - 23.6, ya = yAt(Math.max(0, u0)), yb = state === 1 && u1 > .99 ? rim : yAt(u1); if (yb - ya < 1) return;
+  const T = c.getTransform ? c.getTransform() : null, q = T ? T.d : pr, f = T ? T.f : 0, za = dy / (ya - L.VY), n = Math.ceil((yb - ya) / 8); let y0 = Math.round(ya * q + f), v0 = 0; // y0: hele skærmpunkter, så skiverne slutter tæt
+  if (state === 1) c.globalAlpha = a0 * (.93 + .07 * Math.sin(t * 7));
+  c.save(); c.transform(1, 0, m, 1, xAt(lane, 1) - m * L.HIT, 0);
+  for (let i = 1; i <= n; i++) {
+    const y1 = Math.round((ya + (yb - ya) * i / n) * q + f); if (y1 <= y0) continue; const Y0 = (y0 - f) / q, Y1 = (y1 - f) / q, v1 = (za - dy / Math.max(1, Y1 - L.VY)) * TOK.sk, v = v0 < TOK.sc ? v0 : TOK.sc + (v0 - TOK.sc) % TOK.sl, s = ((Y0 + Y1) / 2 - L.VY) / dy, w = 46 * s, k = s < .6 ? 2 : 1, r = TOKS[k - 1][state][lane]; // strøget begynder tørt, og derefter gentages et langt stykke uden søm
+    if (state === 2 && Y0 > rim) c.globalAlpha = a0 * clamp(1 - (Y0 - rim) / 30, 0, 1); // en tabt hale tørrer ud, når den når ringen
+    c.drawImage(img, r[0], r[1] + Math.max(0, v) / k, r[2], clamp(v1 - v0, .5, TOK.so) / k, -w / 2, Y0, w, Y1 - Y0); y0 = y1; v0 = v1;
+  }
+  c.restore(); c.globalAlpha = a0;
+}
+// Farveklatten: ét sæt malede billeder, som får banens farve én gang og derefter ligger klar
+const tokInk = {}, TOKC = ['#b3bf88', '#d08d68', '#e2c07f', '#a3bacd'];
+function tokBlot(lane) {
+  if (tokInk[lane]) return tokInk[lane]; const img = pic('tokens'); if (img.width < 9) return null; const r = TOK.b, k = document.createElement('canvas'); k.width = r[2]; k.height = r[3]; const c = k.getContext('2d'), put = () => c.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+  put(); c.globalCompositeOperation = 'multiply'; c.fillStyle = TOKC[lane]; c.fillRect(0, 0, r[2], r[3]); c.globalCompositeOperation = 'destination-in'; put(); return tokInk[lane] = k;
+}
+const TOKL = [[-2.62, 1.3, 1], [-.62, -1.1, 0], [-1.42, .8, 1]]; // de tre små blade: retning, drejning, slags
+function drawHitFx(c, lane, k, grade) {
+  const b = tokBlot(lane); if (!b) return; const a0 = c.globalAlpha, w = TOK.bw, h = TOK.bh, f = Math.min(TOK.bn - 1.001, Math.pow(k, .82) * (TOK.bn - 1)), i = Math.floor(f), g = f - i, top = grade > 1, z = (top ? 1.05 : .90) / TOK.bq, end = 1 - clamp((k - .8) / .2, 0, 1), m = (lane - 1.5) * L.LANE / (L.HIT - L.VY);
+  c.save(); c.transform(1, 0, m, 1, 0, 0); c.scale(lane & 1 ? -1 : 1, lane & 2 ? -1 : 1); // ligger fladt på halsen ligesom ringen og er vendt forskelligt i hver bane
+  const one = (j, a) => { if (a > .01) { c.globalAlpha = a0 * a; c.drawImage(b, j % 3 * w, Math.floor(j / 3) * h, w, h, -w * z / 2, -h * z / 2, w * z, h * z); } }; one(i, (1 - g) * end); one(i + 1, g * end);
+  if (top) { const e = .78 + .27 * (1 - (1 - k) * (1 - k) * (1 - k)); c.globalAlpha = a0 * clamp(k * 14, 0, 1) * clamp((1 - k) * 2.2, 0, 1); tokCut(c, TOK.g, 0, 0, TOK.bq * 1.25 / e); }
+  c.restore();
+  if (top) { const e = 1 - (1 - k) * (1 - k); for (let q = 0; q < 3; q++) { const [a, d, l] = TOKL[q], R = 24 + 34 * e; c.save(); c.globalAlpha = a0 * clamp(k * 12, 0, 1) * clamp((1 - k) * 2.6, 0, 1); c.translate(Math.cos(a + lane * .12) * R * 1.15, Math.sin(a) * R * .8 - 5 + 16 * k * k); c.rotate(a + 1 + d * k * 1.6); c.scale(1, .62 + .38 * Math.cos(k * 5 + q * 1.7)); tokCut(c, TOK['l' + l], 0, 0, 3); c.restore(); } }
+  c.globalAlpha = a0;
+}
+// <<< tokens
+
+// >>> page
+// ===================== page.js – papir, blæk og skrift: toppen under spillet, beskederne, gavekortet og diplomets billede =====================
+PICS.push('page-hud', 'page-gift', 'page-crest');
+const PAGE_AT = { top: [0, 0, 400, 84], road: [0, 84, 262, 24], sack: [264, 84, 22, 24], ring: [288, 84, 56, 56], fire: [344, 84, 56, 56], blot: [0, 110, 110, 34], finger: [112, 112, 70, 30], slip: [0, 146, 400, 54], gold: [0, 202, 400, 112], words: [0, 316, 400, 74] }; // stykkerne i page-hud.webp (x, y, bredde, højde)
+const PAGE_X = 74, PAGE_W = 254, PAGE_Y = 25, PAGE_INK = '#3a2f27', PAGE_RED = '#8a3b2e', PAGE_PALE = '#f3e9d2'; // vejen i toppen går fra døren til bjerget
+const pagePart = n => { const [x, y, w, h] = PAGE_AT[n]; return sprite('page-' + n, w, h, c => { const p = pic('page-hud'), q = p.width / 400; c.drawImage(p, x * q, y * q, w * q, h * q, -w / 2, -h / 2, w, h); }); }; // gjort klar én gang i skærmens egen opløsning
+const pageType = (c, text, x, y, size, col, style = '', max = 0) => { c.font = `${style} ${size}px ${SERIF}`; if (max) { const w = c.measureText(text).width; if (w > max) c.font = `${style} ${size * max / w}px ${SERIF}`; } c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(text, x, y); };
+let pageHot = 0; // 0…1: hvor meget skriften på ringen gløder
+
+function drawHud(c) {
+  c.drawImage(pagePart('top'), 0, 0, 400, 84);
+  const w = PAGE_W * clamp(g.shown, 0, 1) + 4, s = pagePart('road'), gx = PAGE_X + PAGE_W * CONFIG.goal, t = CONFIG.goal, gy = PAGE_Y + 3.6 * Math.sin(t * 10.5 + .4) * Math.min(1, 1.2 - t * .7) + .9 * Math.sin(t * 27 + 1);
+  if (g.shown > .003) c.drawImage(s, 0, 0, s.width * w / 262, s.height, PAGE_X - 4, PAGE_Y - 12, w, 24);
+  c.drawImage(pagePart('sack'), gx - 11, gy - 21.5 - (g.goal ? 2.5 * (1 - S.beat) * (1 - S.beat) : 0), 22, 24);
+  pageType(c, Math.floor(g.hits * 100 / g.total) + ' % ramt', gx, 46, 14, PAGE_INK, 'italic');
+  pageHot += ((g.streak >= 25 ? 1 : 0) - pageHot) * .05;
+  c.drawImage(pagePart('ring'), 31 - 28, 25 - 28, 56, 56);
+  if (pageHot > .01) { c.globalAlpha = pageHot * (.78 + .22 * Math.cos(S.beat * TAU)); c.drawImage(pagePart('fire'), 31 - 28, 25 - 28, 56, 56); c.globalAlpha = 1; }
+  pageType(c, g.streak, 31, g.streak > 99 ? 26.6 : 27.2, g.streak > 99 ? 14 : 18, PAGE_INK); pageType(c, 'i træk', 31, 53, 12, PAGE_INK, 'italic');
+}
+function drawMutter(c, q) { // små ord over ringen
+  const wash = sprite('pageM', 110, 34, k => k.drawImage(pagePart('blot'), -55, -17, 110, 34)), s = sprite('pageM' + q.text, 110, 34, k => pageType(k, q.text, 0, 0, 17, q.text === 'Perfekt!' ? '#ecd7a2' : PAGE_PALE, 'italic', 88));
+  const k = q.t / .6, x = xAt(q.lane, 1) - 55, y = L.HIT - 61 - 16 * k, half = v => 174 * (v - L.VY) / (L.HIT - L.VY); c.globalAlpha = clamp((1 - k) * 2.2, 0, 1);
+  c.save(); c.beginPath(); c.moveTo(W / 2 - half(y), y); c.lineTo(W / 2 + half(y), y); c.lineTo(W / 2 + half(y + 34), y + 34); c.lineTo(W / 2 - half(y + 34), y + 34); c.clip(); c.drawImage(wash, x, y, 110, 34); c.restore(); // den mørke lavering bliver på halsen
+  c.drawImage(s, x, y, 110, 34); c.globalAlpha = 1;
+}
+function pageFinger(c, x, y, dn) { // fingeren i den lille film på forsiden: spidsen er i (x, y); dn 0 løftet … 1 trykket ned
+  const z = 1 + .06 * (1 - dn); c.save(); c.translate(x + 2 * (1 - dn), y - 6); c.rotate(1.42); c.scale(z, z); c.drawImage(pagePart('finger'), -7, -15, 70, 30); c.restore();
+}
+function drawBanner(c, b) { // de store ord ved halsens fjerne ende, skrevet på en strimmel papir
+  const a = clamp(b.t / .16, 0, 1) * clamp((b.dur - b.t) / .3, 0, 1); c.save(); c.globalAlpha = a; c.translate(W / 2, L.FAR - 6 + 5 * (1 - clamp(b.t / .2, 0, 1)));
+  if (b.text === 'Gavekortet er dit!') { // højdepunktet er malet på forhånd: ordene og kvisten gror frem fra venstre
+    const k = clamp((b.t - .12) / .85, 0, 1), s = pagePart('words'), w = 64 + 336 * k * (2 - k), q = s.width / 400; c.drawImage(pagePart('gold'), -200, -72, 400, 112);
+    c.drawImage(s, 0, 0, w * q, s.height, -200, -58, w, 74); for (let i = 0; i < 6 && w + i * 4 < 397; i++) { c.globalAlpha = a * (1 - (i + 1) / 7); c.drawImage(s, (w + i * 4) * q, 0, 4 * q, s.height, w + i * 4 - 200, -58, 4, 74); } // blækket løber blødt frem
+  } else {
+    const size = b.gold ? 29 : b.calm ? 22 : 24; c.font = `${b.calm ? 'italic' : ''} ${size}px ${SERIF}`; const w = Math.min(394, c.measureText(b.text).width + 66), h = b.gold ? 62 : 54; c.rotate((b.text.length % 3 - 1) * .012);
+    c.save(); if (b.text.length % 2) c.scale(-1, 1); c.drawImage(pagePart('slip'), -w / 2, -h / 2, w, h); c.restore(); pageType(c, b.text, 0, 2.6, size, b.gold ? PAGE_RED : PAGE_INK, b.calm ? 'italic' : '', 346);
+  }
+  c.restore();
+}
+function drawGiftCard(c, value, shop) { // butikkens navn og beløbet skrives på det malede kort, som ligger en anelse skævt
+  c.drawImage(pic('page-gift'), -65, -65, 130, 130); c.save(); c.rotate(-.052); pageType(c, shop, 0, 36.2, 11, PAGE_INK, 'italic', 92); pageType(c, value, 0, 50.6, 14, PAGE_RED, '', 92); c.restore();
+}
+function drawCrest(c) { c.drawImage(pic('page-crest'), -75, -28, 150, 56); }
+// <<< page
+
+// >>> knock
+// ===================== knock.js — det banker på: den runde dør set indefra, og hvad der står udenfor =====================
+// knock = to malerier side om side (lukket | åben) · knock2 = udklip: dørbladet ved 14 vinkler, vandringsmanden, flammen, fnug
+PICS.push('knock', 'knock2');
+const knockCut = {
+  wall: [0, 0, 168, 700, -190, -198, 84, 350], edge: [171, 0, 66, 690, -190, -230, 44, 460], d97: [240, 0, 157, 601, -190, -157, 78.33, 300.33], d86: [400, 0, 122, 600, -162.5, -157, 61, 300],
+  d89: [525, 0, 143, 600, -181, -157, 71.5, 300], d82: [671, 0, 116, 599, -149, -157, 58, 299.5], d78: [790, 0, 114, 597, -138, -156.5, 57, 298.5], d75: [907, 0, 125, 595, -130, -156, 62.5, 297.5],
+  d66: [1035, 0, 226, 588, -128.5, -155, 113, 294], d56: [1264, 0, 325, 576, -128.5, -153, 162.5, 288], d45: [1592, 0, 411, 561, -128.5, -150.5, 205.5, 280.5], d34: [0, 703, 469, 543, -128.5, -147.5, 234.5, 271.5],
+  d24: [472, 703, 499, 527, -128.5, -145, 249.5, 263.5], d19: [974, 703, 507, 519, -128.5, -143.5, 253.5, 259.5], d15: [1484, 703, 510, 513, -128.5, -142.5, 255, 256.5], d7: [0, 1249, 509, 500, -128.5, -140, 254.5, 250],
+  f0: [512, 1249, 173, 264, -22, -57.55, 39.27, 60], f3: [688, 1249, 173, 264, -22, -57.55, 39.27, 60], f2: [864, 1249, 173, 263, -22, -57.27, 39.27, 59.73], f5: [1040, 1249, 173, 263, -22, -57.36, 39.27, 59.82],
+  f1: [1216, 1249, 173, 261, -22, -56.91, 39.27, 59.36], f4: [1392, 1249, 173, 261, -22, -56.91, 39.27, 59.36], chink: [1568, 1249, 256, 256, -128, -143.7, 256, 256], flame: [1827, 1249, 84, 140, -6, -17, 12, 20, 156.86, 64.12],
+  flake: [1914, 1249, 81, 27, 0, 0, 9, 3], print: [1998, 1249, 32, 16, -2, -1, 4, 2] }; // [x, y, b, h i billedet, x, y, b, h på scenen]
+const knockAng = [0, 7, 15, 19, 24, 34, 45, 56, 66, 75, 78, 82, 86, 89, 97], knockM = { f: 764, y: -51, x0: -.885, z0: 5.41, r: .868 }; // dørens malede vinkler · kameraet, hængslet og døren (meter)
+const knockC = [0, -15.7, 122.6], knockO = [0, -18.7, 109.2], knockRaps = [.15, .47, .80]; // dørens cirkel · åbningens cirkel · slagene (lyden er rap(.15))
+const knockV = { sheet: null, bare: null, shut: null, glow: null, from: -1, flakes: [], prints: [], drift: [] }; // det, der kun laves én gang
+const knockEase = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const knockHash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+function knockPut(c, name, x = 0, y = 0, z = 1) { const p = knockCut[name]; c.drawImage(pic('knock2'), p[0], p[1], p[2], p[3], x + p[4] * z, y + p[5] * z, p[6] * z, p[7] * z); }
+function knockCanvas(w, h) { const v = document.createElement('canvas'); v.width = w; v.height = h; return v; }
+function knockSetup() {
+  const V = knockV, P = pic('knock'), w = P.width / 2, h = P.height, q = w / 380; V.pic = P; V.sheet = knockCanvas(660, 924);
+  V.bare = knockCanvas(w, h); let c = V.bare.getContext('2d'); c.drawImage(P, w, 0, w, h, 0, 0, w, h); c.setTransform(q, 0, 0, q, 190 * q, 230 * q); knockPut(c, 'wall'); // stuen uden dørbladet
+  V.shut = knockCanvas(276 * q, 252 * q); c = V.shut.getContext('2d'); c.setTransform(q, 0, 0, q, 146 * q, 142 * q); // det lukkede dørblad, klippet ud af det store billede
+  c.beginPath(); c.arc(knockC[0], knockC[1], knockC[2] - .6, 0, TAU); c.rect(-128, -80, 30, 11); c.rect(-128, 38, 30, 11); c.clip(); c.drawImage(P, 0, 0, w, h, -190, -230, 380, 460);
+  V.glow = knockCanvas(128, 128); c = V.glow.getContext('2d'); const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,226,170,.36)'); g.addColorStop(.35, 'rgba(255,220,160,.18)'); g.addColorStop(1, 'rgba(255,214,150,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 150; i++) { const r = n => knockHash(i * 7 + n), d = i / 150; V.flakes.push({ x: r(1) * 236, y: r(2) * 236, v: lerp(9, 27, d) * (.8 + .4 * r(3)), w: lerp(1.5, 5, d) * (r(4) - .25), z: lerp(.40, 1.45, d * d) * (.75 + .6 * r(5)), a: lerp(.60, .92, d), s: 1 + 3 * r(6), f: .4 + .8 * r(7), p: r(8) * TAU, k: i % 3 }); }
+  for (let n = 36; n < 66; n++) { const z = 6.95 + (n + .5) * .62, p = (o, k) => { const e = knockAt(knockPath(z) + o, z); V.prints.push({ z, x: e[0], y: e[1], k: k / z }); }; p(n % 2 ? .115 : -.115, 24); if (n % 2) p(.43, 9.6); } // de spor, han sætter mens vi ser på: fødder og stav
+  for (let i = 0; i < 9; i++) { const r = j => knockHash(i * 9 + j); V.drift.push({ a: .7 + 2.6 * r(1), b: 3.2 + 1.6 * r(2), x: -70 + 130 * r(3), y: -25 + 60 * r(4) }); } // fnug, der blæser med ind i stuen
+}
+// ---------- døren ----------
+function knockEnds(a) { // hvor langt døren når ud til venstre og højre ved vinklen a (grader)
+  const s = Math.sin(a * Math.PI / 180), q = Math.cos(a * Math.PI / 180), m = knockM; let l = 1e3, r = -1e3;
+  for (let i = 0; i < 40; i++) for (let w = 0; w < 2; w++) { const u = m.r * (1 + Math.cos(i / 40 * TAU)) + .017, d = w ? .085 : .015, x = m.f * (m.x0 + u * q + d * s) / (m.z0 - u * s + d * q); if (x < l) l = x; if (x > r) r = x; }
+  return [l, r];
+}
+function knockLeaf(c, i, a) { // det malede dørblad nr. i, bragt fra sin egen vinkel til vinklen a: lodrette strimler, der flyttes og strækkes, så perspektivet passer
+  const V = knockV, own = knockAng[i], p = i ? knockCut['d' + own] : [0, 0, V.shut.width, V.shut.height, -146, -142, 276, 252], e0 = knockEnds(own), e1 = knockEnds(a), m = knockM, R = Math.PI / 180, s0 = Math.sin(own * R), s1 = Math.sin(a * R), N = 34, back = a > 81;
+  let d0 = 0; for (let n = 0; n <= N; n++) {
+    const x = p[4] + p[6] * n / N, f = (x - e0[0]) / (e0[1] - e0[0]), dx = Math.round(((f < 0 ? e1[0] + x - e0[0] : f > 1 ? e1[1] + x - e0[1] : e1[0] + f * (e1[1] - e1[0])) + 192) * 2); // grebet, der stikker ud over kanten, flyttes kun
+    if (n) { const g = clamp((x - p[6] / N / 2 - e0[0]) / (e0[1] - e0[0]), 0, 1), u = 1.75 * (back ? 1 - g : g), z = (m.z0 - u * s0) / (m.z0 - u * s1); if (dx > d0) c.drawImage(i ? pic('knock2') : V.shut, p[0] + p[2] * (n - 1) / N, p[1], p[2] / N, p[3], d0, (m.y + (p[5] - m.y) * z + 232) * 2, dx - d0, p[7] * z * 2); } d0 = dx;
+  }
+}
+function knockDoor(c, a) { // to malede vinkler glider over i hinanden på et ark for sig
+  const T = knockV.sheet.getContext('2d'), n = knockAng.length; T.setTransform(1, 0, 0, 1, 0, 0); T.globalCompositeOperation = 'source-over'; T.globalAlpha = 1; T.clearRect(0, 0, 660, 924);
+  let i = 0; while (i < n - 2 && knockAng[i + 1] < a) i++; const b = knockEase(.22, .78, (a - knockAng[i]) / (knockAng[i + 1] - knockAng[i]));
+  if (b < .99) knockLeaf(T, i, a); if (b > .01) { T.globalAlpha = b; knockLeaf(T, i + 1, a); T.globalAlpha = 1; }
+  if (a > 80) { T.globalCompositeOperation = 'destination-out'; T.setTransform(2, 0, 0, 2, 384, 464); knockPut(T, 'edge'); }
+  c.drawImage(knockV.sheet, -192, -232, 330, 462);
+}
+// ---------- udenfor ----------
+const knockPath = z => { const s = knockEase; return .12 - .40 * s(7, 10.5, z) + .62 * s(10, 15, z) + .60 * s(15, 24, z) - 3 * s(30, 47, z); }; // stien, som den er malet (meter)
+const knockAt = (x, z) => [knockM.f * x / z, knockM.y + knockM.f * (2.24 - Math.max(0, z - 33) * .095) / z];
+function knockWalker(c, s) { // den gamle mand går sin vej op ad stien; s = sekunder siden døren blev rørt
+  const z = Math.min(47, 28.7 + .72 * s), f = (z - 28.7) / 1.24 * 6, i = Math.floor(f), b = f - i, q = 29.05 / z, far = knockEase(29, 47, z);
+  for (const p of knockV.prints) { if (p.z > z - .1) break; c.globalAlpha = .62 * Math.min(1, (z - .1 - p.z) * 4); knockPut(c, 'print', p.x, p.y, p.k); }
+  const e = knockAt(knockPath(z), z), a = 1 - .62 * far, u = knockEase(0, .55, b), v = 1 - knockEase(.45, 1, b); if (v > .01) { c.globalAlpha = a * v; knockPut(c, 'f' + i % 6, e[0], e[1], q); } if (u > .01) { c.globalAlpha = a * u; knockPut(c, 'f' + (i + 1) % 6, e[0], e[1], q); } c.globalAlpha = 1;
+}
+function knockFlake(c, k, x, y, z) { const p = knockCut.flake, w = p[2] / 3; c.drawImage(pic('knock2'), p[0] + w * k, p[1], w, p[3], x - 1.5 * z, y - 1.5 * z, 3 * z, 3 * z); }
+function knockSnow(c, s, a, b) { // fnug nr. a…b
+  for (let i = a; i < b; i++) { const f = knockV.flakes[i], y = (f.y + f.v * s) % 236 - 136, x = (f.x + f.w * s + f.s * Math.sin(f.p + s * f.f) + 2360) % 236 - 118; c.globalAlpha = f.a; knockFlake(c, f.k, x, y, f.z); } c.globalAlpha = 1;
+}
+function knockOutside(c, s) { c.save(); c.beginPath(); c.arc(knockO[0], knockO[1], knockO[2], 0, TAU); c.clip(); knockSnow(c, s, 0, 80); knockWalker(c, s); knockSnow(c, s, 80, 150); c.restore(); }
+// ---------- det hele ----------
+function drawKnock(c, k, t) {
+  const V = knockV, P = pic('knock'); if (P.width < 9 || pic('knock2').width < 9) return; if (V.pic !== P) { V.flakes.length = V.prints.length = V.drift.length = 0; knockSetup(); } const w = P.width / 2, h = P.height;
+  if (k < 1) V.from = -1; else if (V.from < 0) V.from = t; const s = k <= 0 ? 0 : k < 1 ? k * 1.8 : 1.8 + t - V.from, q = t % 2.4, n = Math.floor(t / 2.4);
+  let thud = 0; if (k <= 0) for (const r of knockRaps) if (q > r) thud = Math.max(thud, Math.exp(-(q - r) * 13)); const shake = thud > .02 ? thud * Math.cos((q - knockRaps[q > .8 ? 2 : q > .47 ? 1 : 0]) * 62) : 0;
+  if (k <= 0) { // lukket: døren dirrer, det kolde lys glimter i sprækkerne, og der drysser lidt sne fra karmen
+    c.drawImage(P, 0, 0, w, h, -190, -230, 380, 460);
+    if (shake) { c.save(); c.translate(knockC[0] + .3 * shake, knockC[1] - .4 * shake); c.scale(1 + .006 * shake, 1 + .006 * shake); c.drawImage(V.shut, -146 - knockC[0], -142 - knockC[1], 276, 252); c.restore(); c.globalAlpha = thud * .8; knockPut(c, 'chink'); }
+    for (let i = 0; i < 30; i++) { const u = n * 31 + i * 5, o = q - knockRaps[i % 3] - .1 * knockHash(u + 1); if (o < 0 || o > 1.5) continue; const g = 2.45 - 1.75 * knockHash(u + 2), z = .34 + .5 * knockHash(u + 4) * knockHash(u + 5); c.globalAlpha = .9 * (1 - o / 1.5); knockFlake(c, i % 3, knockC[0] + 122.5 * Math.cos(g) + (knockHash(u + 3) - .5) * 9 * o, knockC[1] - 122.5 * Math.sin(g) + 6 * o + 34 * o * o, z); } c.globalAlpha = 1;
+  } else if (k < 1) { // døren svinger ind
+    c.drawImage(P, 0, 0, w, h, -190, -230, 380, 460); c.globalAlpha = clamp(k * 2, 0, 1); c.drawImage(V.bare, -190, -230, 380, 460); c.globalAlpha = 1;
+    if (k < .5) { c.save(); c.beginPath(); c.arc(knockC[0], knockC[1], knockC[2], 0, TAU); c.clip(); c.drawImage(V.bare, -190, -230, 380, 460); c.restore(); }
+    knockOutside(c, s); knockDoor(c, 97 * knockEase(0, 1, Math.pow(k, .82)));
+    if (k > .9) { c.globalAlpha = (k - .9) * 10; c.drawImage(P, w, 0, w, h, -190, -230, 380, 460); c.globalAlpha = 1; knockOutside(c, s); }
+  } else { c.drawImage(P, w, 0, w, h, -190, -230, 380, 460); knockOutside(c, s); }
+  if (k > 0) for (let i = 0; i < 9; i++) { const p = V.drift[i], o = (s - p.a) / p.b; if (o < 0 || (k >= 1 && o > 1 && s > 9)) continue; const g = o % 1; c.globalAlpha = .9 * Math.min(1, g * 6) * Math.min(1, (1 - g) * 3); knockFlake(c, i % 3, p.x * (1 + .55 * g) + 7 * Math.sin(g * 5 + i), p.y + 150 * g * (.7 + .3 * g), .4 + .5 * g); } c.globalAlpha = 1; // et par fnug med ind i stuen
+  const f = knockCut.flame, d = s > 0 ? .9 * Math.exp(-s * .9) * Math.min(1, s * 3) : 0, m = Math.sin(t * 9.1) * .5 + Math.sin(t * 14.3 + 1) * .3 + Math.sin(t * 4.7) * .4; // flammen lever
+  c.globalAlpha = clamp(.55 + .10 * m - .25 * thud - .2 * d, .15, 1); c.drawImage(V.glow, f[8] - 62, f[9] - 66, 124, 118); c.globalAlpha = 1; c.save(); c.translate(f[8], f[9]); c.transform(1, 0, -.035 * m - .30 * shake - .42 * d * (1 + .5 * Math.sin(t * 17)), 1 + .055 * m - .20 * thud - .22 * d, 0, 0); knockPut(c, 'flame'); c.restore();
+}
+// <<< knock
+
+// =============== SKÆRME ===============
+const kr = CONFIG.value.replace(/ /g, '&nbsp;'), goalPct = Math.round(CONFIG.goal * 100); // beløbet deles aldrig over to linjer
+const PDF_NAME = `Gavekort til ${CONFIG.shop}.pdf`;
+let shownAt = 0, demo = null, knock = null, doorK = 0, doorT0 = 0; // doorK: 0 lukket dør … 1 åben
+function show(html, low) {
+  ov.innerHTML = html; ov.className = low ? 'low' : ''; ov.scrollTop = 0; shownAt = performance.now(); demo = ov.querySelector('.demo'); knock = ov.querySelector('.knock canvas'); drawCanvases();
+}
+function hideOverlay() { ov.className = 'hide'; ov.innerHTML = ''; demo = knock = null; }
+const testNote = () => TEST ? `<div class="small" style="color:#8a3b2e"><b>TEST</b> – målet er kun ${goalPct} %, og intet gemmes</div>` : '';
+const barHTML = p => `<div class="bar"><i style="width:${Math.max(3, p)}%"></i><b style="left:${goalPct}%"></b><span style="left:${goalPct}%">gavekort ved ${goalPct} %</span></div>`;
+
+function showStart() {
+  state = 'menu'; g = null; S.danger = 0;
+  if (trouble) {
+    const [h, p, b] = { link: ['Døren er låst', 'Den åbner kun med dit personlige link.<br>Gå tilbage til beskeden, og tryk på linket igen.', ''],
+      net: ['Noget mangler', 'Musikken eller billederne kunne ikke hentes. Tjek din forbindelse, og prøv igen.', '<button data-a="retry">Prøv igen</button>'],
+      lyd: ['Ingen lyd', 'Musikken kan ikke spille lige nu. Er du i et opkald, så læg på først. Hjælper det ikke, så åbn linket i Safari eller Chrome.', '<button data-a="retry">Prøv igen</button>'] }[trouble];
+    return show(`<div class="card"><h2>${h}</h2><p>${p}</p>${b}${gift && (store.won || PRIZE) ? '<button class="alt" data-a="cert">Se dit gavekort</button>' : ''}</div>`, true); // gavekortet skal kunne findes frem i butikken, også uden musik
+  }
+  const name = CONFIG.name ? ' ' + esc(CONFIG.name) : '', top = Math.max(store.best, store.wonPct);
+  show(`<div class="card start"><div class="kicker">Hej${name}!</div><h1><img src="img/page-title.webp" alt="Spillemandsspillet"></h1>${testNote()}
+    ${store.won ? `<p><b>Du har vundet gavekortet!</b></p><p>${store.bestHard ? `Din rekord er ${top} % – og ${store.bestHard} % på svær.${store.bestHard < 100 ? '<br>Kan du gøre det bedre?' : ''}` : top < 100 ? `Din rekord er ${top} %. Kan du slå den?` : 'Du har ramt alle tonerne.<br>Tør du spille på svær?'}</p>`
+      : `${store.tries ? '' : '<p>Det er jul i Hobbitrup, og hele Herredet vil danse. Spil op på lutten – sangen har du selv lavet.</p>'}
+    <p>Rammer du <b>${goalPct} %</b> af tonerne, vinder du dit gavekort på ${kr} til ${esc(CONFIG.shop)}.</p>`}
+    ${INAPP && !store.won ? '<p class="small"><b>Åbn helst linket i Safari eller Chrome, så er det nemt at hente gavekortet bagefter.</b></p>' : ''}
+    <div class="film"><canvas class="demo"></canvas></div>
+    <p class="how">Tryk, når tonen rammer ringen.<br>Er der en hale på tonen, så hold fingeren nede.</p>
+    ${store.tries && !store.won ? barHTML(store.best) + `<div class="small">Din rekord: <b>${store.best} %</b></div>` : ''}
+    ${store.won ? '<button class="alt" data-a="cert">Se dit gavekort</button><button class="alt" data-a="hard">Spil på svær</button><br>' : ''}
+    <button data-a="start" id="go">Spil op</button>
+    <div class="small">Skru op for lyden${CONFIG.fromName ? `&nbsp;· Lavet til dig af ${esc(CONFIG.fromName)}` : ''}</div>
+    ${PRIZE && !store.won ? '<button class="link" data-a="cert">Har du allerede vundet? Se dit gavekort</button>' : ''}</div>`, true);
+  showLoading();
+}
+function showLoading() { // knappen viser, hvor langt sangen er
+  const b = $('go'); if (!b) return; const ready = loading >= 1; b.disabled = !ready; b.textContent = ready ? (store.won ? 'Spil igen' : 'Spil op') : `Stemmer lutten … ${Math.floor(loading * 100)} %`;
+  ov.querySelectorAll('[data-a="hard"]').forEach(q => { q.disabled = !ready; });
+}
+function showEnd(won) {
+  const p = g.pct, left = g.need - g.hits;
+  const [h, msg] = won ? [p >= 100 ? 'Ikke én tone gik tabt!' : p >= 90 ? 'Fornemt spillet!' : 'Godt spillet!', p >= 100 ? 'En troldmand kommer aldrig for sent.' : 'Hele Herredet danser.']
+    : store.won ? ['Det gik stærkt!', 'Gavekortet er allerede dit.<br>Nu spiller du bare for æren.']
+    : p >= goalPct - 8 ? ['Så tæt på!', left === 1 ? 'Du manglede kun én tone. Tag en tur til!' : `Du manglede kun ${left} toner. Tag en tur til!`]
+    : p >= 45 ? ['Godt på vej!', `Du har fundet takten. Ved ${goalPct} % er gavekortet dit.`]
+    : ['Tonerne fløj forbi!', 'Det tager et par ture at finde takten. Tryk, lige når tonen rammer ringen.' + (p < 30 ? '<br>Kommer musikken ud af en trådløs højttaler, så prøv med telefonens egen lyd.' : '')]; // en højttaler kan være så forsinket, at det ikke kan lade sig gøre
+  show(`<div class="card end">${testNote()}<div class="kicker">${g.hard ? 'Svær' : store.won ? 'For sjov' : `Forsøg ${Math.max(1, store.tries)}`}</div><h2>${h}</h2>
+    <div class="big">${p} %</div><div class="small">${g.hits} af ${g.total}&nbsp;toner&nbsp;· ${g.perfect}&nbsp;perfekt${g.perfect === 1 ? '' : 'e'}${g.record ? '<br>' : '&nbsp;· '}${g.best}&nbsp;i&nbsp;træk${g.record ? '&nbsp;· <b>ny&nbsp;rekord!</b>' : ''}</div>
+    ${barHTML(p)}<p>${msg}</p>
+    <button data-a="${g.hard ? 'hard' : 'start'}">${won ? 'Spil igen' : 'Prøv igen'}</button>${store.won ? '<br><button class="alt" data-a="cert">Se dit gavekort</button>' : ''}<button class="alt" data-a="menu">Til forsiden</button></div>`);
+}
+function seeCard() { // "Se dit gavekort": døren først, hvis han ikke har åbnet den endnu
+  if (!store.won && PRIZE) { const p = clamp(+PRIZE[1] || 0, goalPct, 100); Object.assign(store, { won: true, wonPct: p, best: Math.max(store.best, p) }); save(); }
+  if (store.seen || !painted) return showWin(); // uden billeder er der ingen dør at trykke på
+  showKnock(); if (A.song) { wake(); raps = 1; doorT = doorT0 = clock - 1.9; } // trykket her vækker lyden, og et halvt sekund efter kan man høre, at det banker
+}
+function showKnock() { // målet er nået: det banker på døren, og udenfor ligger gavekortet
+  state = 'knock'; doorK = 0; doorT = doorT0 = clock; raps = 0;
+  show(`<div class="knock" data-a="knock"><h2>Det banker på${CONFIG.name ? ', ' + esc(CONFIG.name) : ''}!</h2><canvas></canvas><p>Tryk på døren</p></div>`);
+}
+async function openDoor() {
+  if (doorK === 1 && clock - doorT > .8) return showWin(); if (doorK) return; doorK = .001; store.seen = true; save(); const q = ov.querySelector('.knock'); q.classList.add('open'); setTimeout(() => { if (state === 'knock') q.querySelector('h2').textContent = 'Gandalf har lagt noget til dig'; }, 1500);
+  if (A.ctx) { A.sfx.disconnect(); (A.sfx = A.ctx.createGain()).connect(A.ctx.destination); if (await wake()) fanfare(); setTimeout(() => { if (state !== 'play') silence(false); }, 5000); }
+}
+function showWin() {
+  state = 'win'; const p = store.wonPct || goalPct;
+  show(`<div class="card win"><div class="cert"><canvas class="crest" data-draw="crest"></canvas><div class="cert-top"><img src="img/page-herred.webp" alt="HERREDETS SPILLEMAND"></div>
+      <p>Titlen går til</p><div class="cert-name">${esc(CONFIG.name)}</div>
+      <p>${p >= 100 ? 'Du ramte alle tonerne i din egen sang – det er ren trolddom – og har derfor vundet:' : `Du ramte ${p}&nbsp;% af tonerne i din egen sang og har derfor vundet:`}</p>
+      <canvas class="gift" data-draw="gift"></canvas><div class="prize">Et gavekort på ${kr}<br>til ${esc(CONFIG.shop)}</div>
+      ${CONFIG.message ? `<p class="msg">»${esc(CONFIG.message)}«</p>` : ''}</div>
+    <a class="btn wait" id="pdf" data-a="pdf">Henter gavekortet …</a>
+    <p class="small" id="note" hidden></p>
+    ${gift ? `<div class="code"><span>Gavekortnummer</span><canvas data-draw="bars"></canvas><b>${esc(gift.nr)}</b></div>` : ''}
+    <button class="alt" data-a="menu">Til forsiden</button></div>`);
+  winLink(); getPdf();
+}
+let pdfUrl = '';
+async function getPdf() { // det rigtige gavekort låses op og lægges klar bag knappen
+  const a = $('pdf'); if (!a) return;
+  try {
+    if (!pdfUrl) pdfUrl = URL.createObjectURL(new Blob([await openBox(key, await grab(CONFIG.pdf))], { type: 'application/pdf' }));
+    a.href = pdfUrl; a.download = PDF_NAME; a.classList.remove('wait'); a.textContent = 'Hent gavekortet (PDF)';
+    if (INAPP) $('note').hidden = false, $('note').innerHTML = '<b>Sker der ikke noget, så åbn siden i Safari eller Chrome fra appens menu, eller tag et screenshot af stregkoden.</b>';
+  } catch (e) { console.error(e); a.classList.remove('wait'); a.textContent = 'Prøv at hente gavekortet igen'; }
+}
+const DRAW = { gift: [130, 130, c => drawGiftCard(c, CONFIG.value, CONFIG.shop)], crest: [150, 56, c => drawCrest(c)] };
+function atScale(q, fn) { const old = pr; pr = q; try { fn(); } finally { pr = old; } } // sprites males skarpt i den størrelse, de vises i
+function drawCanvases() {
+  const dpr = window.devicePixelRatio || 1;
+  ov.querySelectorAll('canvas[data-draw]').forEach(cn => {
+    if (cn.dataset.draw === 'bars') return drawBars(cn, dpr);
+    const [w, h, fn] = DRAW[cn.dataset.draw], q = cn.offsetWidth * dpr / w; if (!q) return; cn.width = Math.round(w * q); cn.height = Math.round(h * q);
+    const c = cn.getContext('2d'); c.setTransform(q, 0, 0, q, cn.width / 2, cn.height / 2); atScale(q, () => fn(c));
+  });
+}
+function drawBars(cn, dpr) { // stregkoden: hver streg er et helt antal skærmpunkter, så den er skarp nok til at blive scannet
+  const w = [...gift.bars].map(Number), n = w.reduce((a, b) => a + b, 0) + 20, m = Math.max(1, Math.floor(cn.parentNode.clientWidth * dpr / n)); // 10 felters luft i hver side, som stregkoder skal have
+  cn.width = n * m; cn.height = Math.round(46 * dpr); cn.style.width = cn.width / dpr + 'px'; cn.style.height = cn.height / dpr + 'px';
+  const c = cn.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cn.width, cn.height); c.fillStyle = '#000'; let x = 10 * m; w.forEach((q, i) => { if (i % 2 === 0) c.fillRect(x, 0, q * m, cn.height); x += q * m; });
+}
+function drawDemo(t) { // "sådan gør du": et rigtigt udsnit af banen, hvor en finger spiller to toner
+  const dpr = window.devicePixelRatio || 1, w = Math.round(demo.offsetWidth * dpr), h = Math.round(demo.offsetHeight * dpr); if (!w) return; if (demo.width !== w || demo.height !== h) { demo.width = w; demo.height = h; }
+  const c = demo.getContext('2d'), q = w / 344, top = L.HIT + 34 - h / q, k = bg.width / W, loop = 6.6, T = t % loop, SLOW = 11; // 344 enheder i bredden, ringene forneden; tonerne glider langsomt, så man kan se dem komme
+  c.setTransform(1, 0, 0, 1, 0, 0); for (const still of [bg, nk]) c.drawImage(still, 28 * k, top * k, 344 * k, h / q * k, 0, 0, w, h);
+  c.setTransform(q, 0, 0, q, -28 * q, -top * q);
+  const list = [{ lane: 1, t: 1.7, len: 0 }, { lane: 2, t: 3.6, len: 1.8 }], prs = [0, 0, 0, 0], glow = [0, 0, 0, 0];
+  for (const n of list) { const d = T - n.t; if (d > -.04 && d < n.len + .12) prs[n.lane] = 1; if (d > 0 && d < n.len + .22) glow[n.lane] = d < n.len ? Math.max(.3, 1 - d * 4.5) : 1 - (d - n.len) / .22; }
+  atScale(pr, () => {
+    for (let l = 0; l < 4; l++) if (prs[l]) drawLaneGlow(c, l, .8); drawStrings(c, glow, t);
+    for (const n of list) if (n.len) { const a = 1 - (n.t + n.len - T) / SLOW, b = 1 - (n.t - T) / SLOW; if (a < 1 && b > 0) drawRibbon(c, n.lane, Math.max(0, a), Math.min(1, b), T > n.t ? 1 : 0, t); }
+    for (let l = 0; l < 4; l++) drawPad(c, l, prs[l], glow[l], '');
+    for (const n of list) { const u = 1 - (n.t - T) / SLOW; if (u > 0 && u < 1) { c.save(); c.translate(xAt(n.lane, u), yAt(u)); drawNote(c, n.lane, sAt(u), { hold: n.len > 0 }); c.restore(); }
+      const d = T - n.t - n.len; if (d > 0 && d < .42) { c.save(); c.translate(xAt(n.lane, 1), L.HIT); drawHitFx(c, n.lane, d / .42, 2); c.restore(); } }
+  });
+  for (const n of list) { // fingeren
+    const a = clamp((T - n.t + .5) / .3, 0, 1) * clamp((n.t + n.len + .45 - T) / .25, 0, 1); if (!a) continue; const dn = clamp(1 - Math.abs(T - clamp(T, n.t, n.t + n.len)) / .16, 0, 1), x = xAt(n.lane, 1) + 3, y = L.HIT + 8 - (1 - dn) * 12;
+    c.globalAlpha = a; pageFinger(c, x, y, dn); c.globalAlpha = 1;
+  }
+}
+ov.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a;
+  if (performance.now() - shownAt < (a === 'knock' ? 700 : 450)) { if (a === 'pdf') e.preventDefault(); return; } // et tryk fra spillet må ikke ramme en knap
+  wake.b = /^(start|hard|resume)$/.test(a) ? b : null; if (a === 'start') newRound(); else if (a === 'hard') newRound(true); else if (a === 'resume') resume(); else if (a === 'skip') skip(); else if (a === 'cert') seeCard(); else if (a === 'menu') showStart(); else if (a === 'knock') openDoor();
+  else if (a === 'retry') { trouble = ''; showStart(); if (!A.song) getSong(); getPics(); }
+  else if (a === 'pdf' && !b.href) { e.preventDefault(); if (!b.classList.contains('wait')) { b.classList.add('wait'); b.textContent = 'Henter gavekortet …'; getPdf(); } }
+});
+
+// =============== STYRING ===============
+// Hele skærmen er fire lodrette baner, så tommelfingrene behøver ikke at ramme selve ringen.
+const fingers = new Map(), KEYS = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3, Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 };
+const when = e => { const n = performance.now(), d = n - e.timeStamp; return d >= 0 && d < 900 ? e.timeStamp : n; }; // selve berøringen, ikke hvornår browseren nåede til den
+function touch(id, x, y, ms) {
+  if (state !== 'play') return; const r = cv.getBoundingClientRect(), X = (x - r.left) / r.width * W, Y = (y - r.top) / r.height * H;
+  if (Y < 60 && X > 338) return pauseGame();
+  const lane = clamp(Math.floor((X - 24) / L.LANE), 0, 3); untouch(id); fingers.set(id, lane); press(lane, ms);
+}
+const untouch = id => { const l = fingers.get(id); if (l === undefined) return; fingers.delete(id); if (state === 'play') lift(l); };
+addEventListener('pointerdown', e => { if (state === 'play' && (e.pointerType !== 'mouse' || e.button === 0)) touch(e.pointerId, e.clientX, e.clientY, when(e)); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => untouch(e.pointerId));
+for (const t of ['touchstart', 'touchmove']) document.addEventListener(t, e => { if (state === 'play' && e.cancelable) e.preventDefault(); }, { passive: false }); // ingen rul, zoom eller forstørrelsesglas midt i sangen
+for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => { if (state === 'play' || t === 'gesturestart') e.preventDefault(); });
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const l = KEYS[e.code];
+  if (state === 'play') { if (l !== undefined) { e.preventDefault(); if (!fingers.has(e.code)) { fingers.set(e.code, l); press(l, when(e)); } } else if (e.code === 'Escape' || e.code === 'KeyP' || e.code === 'Space') { e.preventDefault(); pauseGame(); } return; }
+  if ((e.code === 'Enter' || e.code === 'Space') && !(document.activeElement && ov.contains(document.activeElement) && document.activeElement !== ov)) { const b = ['knock', 'resume', 'start', 'hard', 'retry'].map(a => ov.querySelector(`[data-a="${a}"]`)).find(Boolean); if (b) { e.preventDefault(); b.click(); } }
+});
+addEventListener('keyup', e => untouch(e.code));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); A.stale = true; if (hush) hush.pause(); } if (A.sfx) A.sfx.gain.value = document.hidden ? 0 : 1; });
+addEventListener('blur', pauseGame); addEventListener('pagehide', pauseGame);
+// "Tilbage" midt i sangen sætter spillet på pause i stedet for at lukke siden
+function guardBack() { try { if (!history.state || !history.state.cp) history.pushState({ cp: 1 }, ''); } catch (e) {} }
+addEventListener('popstate', () => { if (state === 'play' || state === 'pause') { pauseGame(); guardBack(); } winLink(); });
+
+// =============== TEGNING ===============
+// Lagene nedefra: #bg stuen (stille) · #amb lyset, sneen og fyrværkeriet (30 gange i sekundet) · #nk luttens hals (stille) · #c tonerne · #ov kortene · #fx bladene
+const nk = $('nk'), LOW = 600; // LOW: så langt ned i stuens billede er der noget levende
+let still = 0, prBg = 1, lite = false;
+function ambient(now) { // tegnes oven på en kopi af stuen, så lyset rigtigt falder på træet
+  if (!painted || now - still < (lite ? 60 : 28)) return; still = now; const c = actx, w = amb.width, h = amb.height; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'copy'; c.drawImage(bg, 0, 0, w, h, 0, 0, w, h); c.globalCompositeOperation = 'source-over';
+  atScale(prBg, () => { c.setTransform(pr, 0, 0, pr, 0, 0); drawHallLive(c, S); drawViewLive(c, S); });
+}
+function drawFrets(c, t) { // ét bånd for hver ottendedel; taktstregerne er kraftigere
+  for (let k = Math.floor((t + LEAD - SONG.t0) / SONG.T), u; (u = 1 - (SONG.t0 + k * SONG.T - t) / LEAD) < 1.22; k--) if (u > .01) drawFret(c, u, ((k % 6) + 6) % 6 === 0);
+}
+function drawNotes(c) {
+  const t = g.vt, U = q => 1 - (q - t) / LEAD, N = g.notes; let last = g.first; while (last < N.length && U(N[last].t) > -RISE) last++;
+  for (let i = last - 1; i >= g.first; i--) { // halerne ligger under tonerne
+    const n = N[i]; if (!n.len || n.st === 3) continue; const a = clamp(U(n.t + n.len), 0, 1.24), b = Math.min(1.24, n.st === 1 ? 1 : n.st === 2 ? 1 + (t - n.cut) / LEAD : U(n.t)); if (b > a + .004) drawRibbon(c, n.lane, a, b, n.st === 1 ? 1 : n.st > 1 ? 2 : 0, S.t);
+  }
+  for (let i = last - 1; i >= g.first; i--) {
+    const n = N[i], u = U(n.t); if (n.st > 0 && n.st < 4 || u > 1.2) continue; // en tone, der holdes, tegnes af sin hale
+    const a = u < 0 ? 1 + u / RISE : n.st === 4 ? clamp(1 - (u - 1) / .16, 0, 1) * .8 : 1; if (a <= 0) continue; // de toner frem ude på vejen og kommer ind over dørtrinnet
+    c.save(); c.globalAlpha = a; c.translate(xAt(n.lane, u), yAt(u)); drawNote(c, n.lane, sAt(u), { hold: n.len > 0 }); c.restore();
+  }
+}
+const REST = [0, 0, 0, 0], label = l => mouseOnly ? 'DFJK'[l] : '';
+function render() {
+  const c = ctx, on = g && state !== 'menu'; if (!painted) return; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(pr, 0, 0, pr, 0, 0);
+  drawFrets(c, on ? g.vt : 0); if (on) for (let l = 0; l < 4; l++) if (g.press[l] > .02) drawLaneGlow(c, l, g.press[l]);
+  drawStrings(c, on ? g.vib : REST, S.t);
+  for (let l = 0; l < 4; l++) drawPad(c, l, on ? g.press[l] : 0, on ? g.glow[l] : 0, label(l));
+  if (state !== 'play' && state !== 'pause') return;
+  drawNotes(c);
+  for (const f of g.fxs) { c.save(); c.translate(xAt(f.lane, 1), L.HIT); drawHitFx(c, f.lane, f.t / .42, f.grade); c.restore(); }
+  for (const q of g.says) drawMutter(c, q);
+  if (g.banner) drawBanner(c, g.banner);
+  drawHud(c);
+  if (TEST) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#8c3b2e'; c.font = '700 9px sans-serif'; c.fillText('TEST', 374, 52); }
+}
+// ---------- konfetti: nogle få gyldne blade, der daler ned over kortene ----------
+function drawBits() {
+  if (!bits.length && !drawBits.on) return; const c = fctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, fxc.width, fxc.height); c.setTransform(pr, 0, 0, pr, 0, 0); drawBits.on = bits.length > 0;
+  for (const b of bits) {
+    const z = b.z; c.save(); c.globalAlpha = clamp((b.max - b.t) * 1.2, 0, 1) * .92; c.translate(b.x, b.y); c.rotate(b.a + Math.sin(b.t * b.w * .7) * .5); c.scale(1, .25 + .75 * Math.abs(Math.cos(b.t * b.w * .6)));
+    c.fillStyle = b.col; c.beginPath(); c.moveTo(-z, 0); c.bezierCurveTo(-z * .5, -z * .62, z * .35, -z * .55, z, 0); c.bezierCurveTo(z * .3, z * .42, -z * .55, z * .55, -z, 0); c.fill();
+    c.strokeStyle = 'rgba(70,48,24,.45)'; c.lineWidth = .7; c.beginPath(); c.moveTo(-z * 1.35, z * .06); c.lineTo(z * .8, 0); c.stroke(); c.restore();
+  }
+}
+
+// =============== LIV ===============
+let doorT = 0, raps = 0;
+function update(dt) {
+  clock += dt; if (state === 'play') step(dt);
+  const B = SONG.T * 3, q = (state === 'play' ? g.vt - SONG.t0 : clock) / B; S.t = clock; S.beat = q - Math.floor(q); S.bar = q / 2 - Math.floor(q / 2); S.streak = g ? g.streak : 0;
+  flare = Math.max(0, flare - dt * .45); S.fire += (Math.min(1, (state === 'play' ? .4 + .5 * Math.min(1, g.streak / 25) : .4) + flare * .6) - S.fire) * Math.min(1, dt * 2.5);
+  if (state !== 'play') S.danger *= Math.max(0, 1 - dt * 2);
+  if (state !== 'play' && state !== 'pause' && !fwQ.length && Math.random() < dt / 8) fwQ.push({ at: clock, kind: 0 }); // nu og da en raket ude over bakkerne
+  while (fwQ.length && fwQ[0].at <= clock) { const f = fwQ.shift(); if (fw.length < 5) fw.push({ age: 0, x: rand(-36, 36), y: rand(-58, -36), hue: pick([350, 350, 205, 205, 85]), kind: f.kind }); }
+  for (const f of fw) f.age += dt; S.fw = fw = fw.filter(f => f.age < 1.5);
+  if (confetti > 0) { confetti -= dt; if (Math.random() < dt * 11) bits.push({ x: rand(10, W - 10), y: -10, vx: rand(-14, 14), vy: rand(48, 86), a: rand(0, TAU), w: rand(1.6, 3.4), t: 0, max: 8, z: rand(5, 8), col: pick(['#c09a4e', '#a97f3c', '#8d8446', '#a5603f', '#d3b36c']) }); }
+  for (const b of bits) { b.t += dt; b.x += (b.vx + Math.sin(b.t * 1.7 + b.a * 9) * 22) * dt; b.y += b.vy * dt; } bits = bits.filter(b => b.t < b.max && b.y < H + 14);
+  if (!painted) return;
+  if (demo) drawDemo(clock);
+  if (knock) {
+    if (!doorK) { const t = clock - doorT; if (t > raps * 2.4 && raps < 4) { raps++; if (A.ctx && A.ctx.state === 'running') rap(.15); } } // lyden følger døren, der ryster
+    else if (doorK < 1) { doorK = Math.min(1, doorK + dt / 1.8); if (doorK === 1) { confetti = calm ? 0 : 1.6; doorT = clock; } }
+    else if (clock - doorT > 5.5) return showWin();
+    const Q = Math.min(3, knock.offsetWidth * (window.devicePixelRatio || 1) / 380), w = Math.round(380 * Q), h = Math.round(460 * Q);
+    if (w) { if (knock.width !== w) { knock.width = w; knock.height = h; } const c = knock.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(Q, 0, 0, Q, w / 2, h / 2); atScale(Q, () => drawKnock(c, doorK, doorK < 1 ? clock - doorT0 : 1.8 + clock - doorT)); }
+  }
+}
+
+// Alt, der skal bruges i sangen, tegnes én gang på forhånd (lidt pr. billede, mens forsiden vises), så de første toner ikke hakker.
+let warmQ = [];
+function planWarmup() {
+  const k = document.createElement('canvas'), at = (x, y, fn) => () => { k.width = k.height = Math.ceil(200 * pr); const c = k.getContext('2d'); c.setTransform(pr, 0, 0, pr, (100 - x) * pr, (100 - y) * pr); fn(c); }, P = (l, u) => [xAt(l, u), yAt(u)];
+  warmQ = []; for (let l = 0; l < 4; l++) {
+    for (const hold of [false, true]) for (const s of [1, .7, .4]) warmQ.push(at(0, 0, c => drawNote(c, l, s, { hold })));
+    warmQ.push(at(...P(l, 1), c => { drawPad(c, l, 1, 1, label(l)); drawPad(c, l, .5, .5, label(l)); drawLaneGlow(c, l, 1); }));
+    for (const st of [0, 1, 2]) warmQ.push(at(...P(l, .8), c => drawRibbon(c, l, .5, 1, st, 1)));
+    for (const q of [1, 2]) for (const f of [.05, .3, .55, .8]) warmQ.push(at(0, 0, c => drawHitFx(c, l, f, q)));
+    warmQ.push(at(...P(l, 1), c => { for (const text of ['Perfekt!', 'For sent', 'For tidligt', 'Forbi', 'Hold nede!', 'Åh nej!']) drawMutter(c, { lane: l, text, col: '#fff', t: .1 }); }));
+  }
+  for (const kind of [0, 1, 2]) warmQ.push(at(DOOR.x, DOOR.y + L.DY, c => drawViewLive(c, Object.assign({}, S, { fw: [{ age: .4, x: 0, y: -45, hue: 40, kind }, { age: 1, x: 5, y: -40, hue: 200, kind }] }))));
+  for (const gold of [false, true]) warmQ.push(at(W / 2, L.FAR, c => drawBanner(c, { text: gold ? 'Gavekortet er dit!' : '10 i træk!', t: .5, dur: 2, gold })));
+}
+
+// =============== SKALERING & START ===============
+let sizeKey = '', tall = null;
+function resize() {
+  if (innerWidth < 1 || innerHeight < 1) return; // nogle in-app-browsere melder 0×0 et øjeblik
+  const s = Math.min(innerWidth / W, innerHeight / 640, 1.5), h = clamp(Math.ceil(innerHeight / s - .01), 640, 900), dpr = window.devicePixelRatio || 1, k = [s, h, dpr].join();
+  if (k === sizeKey) return; if (state === 'play' && tall !== null && tall !== innerHeight > innerWidth) pauseGame(); // telefonen blev vendt
+  sizeKey = k; tall = innerHeight > innerWidth; layout(h); spriteCache.clear();
+  const px = v => v * s + 'px', low = Math.min(H, LOW - 50 + L.DY); wrap.style.width = bg.style.width = amb.style.width = px(W); bg.style.height = px(H); wrap.style.height = Math.min(H * s, innerHeight) + 'px'; /* aldrig højere end skærmen, så siden ikke kan rulle */ wrap.style.fontSize = px(16);
+  pr = prBg = s * Math.min(lite ? 2 : 3, dpr); bg.width = nk.width = Math.round(W * pr); bg.height = nk.height = Math.round(H * pr); // stuen og lutten males én gang, helt skarpt
+  if (painted) for (const [cn, fn] of [[bg, drawHall], [nk, drawNeck]]) { const c = cn.getContext('2d'); c.imageSmoothingQuality = 'high'; c.setTransform(pr, 0, 0, pr, 0, 0); fn(c); }
+  spriteCache.clear(); pr = s * Math.min(lite ? 1.5 : 2, dpr); cv.width = fxc.width = Math.round(W * pr); cv.height = fxc.height = Math.round(H * pr); amb.width = bg.width; amb.height = Math.round(low * prBg); amb.style.height = amb.height / prBg * s + 'px'; for (const c of [actx, ctx, fctx]) c.imageSmoothingQuality = pr < 1.6 ? 'high' : 'low'; /* almindelige computerskærme: ellers bliver de formindskede malerier grynede */ still = 0; if (painted) planWarmup(); // alt levende tegnes hele tiden
+  if (ov.className !== 'hide') drawCanvases();
+}
+let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 150); }); // en stribe resize-beskeder giver kun én gentegning
+let before = 0, last = 0;
+function frame(now) {
+  requestAnimationFrame(frame); // først, så en enkelt fejl aldrig kan fryse spillet
+  const dt = clamp((now - before) / 1000, 0, .05); before = now; if (!sizeKey) { resize(); if (!sizeKey) return; }
+  const gap = now - last, t0 = performance.now(), busy = warmQ.length > 0; last = now;
+  try { if (busy && state !== 'play') warmQ.shift()(); update(dt); ambient(now); render(); drawBits(); } catch (e) { console.error(e); }
+  if (state === 'menu' && painted && !busy && !lite && gap < 250) pace(gap, performance.now() - t0);
+}
+// Mens forsiden vises, måles det, om telefonen kan følge med; ellers tegnes der lidt grovere. (Helt jævne 30 billeder i sekundet er bare strømsparing.)
+const paces = [];
+function pace(gap, own) {
+  if (paces.push([gap, own]) < 50) return; const a = paces.map(p => p[0]).sort((x, y) => x - y), b = paces.map(p => p[1]).sort((x, y) => x - y); paces.length = 0;
+  if (b[25] > 13 || (a[25] > 26 && a[43] - a[6] > 5)) { lite = true; sizeKey = ''; resize(); }
+}
+function boot() {
+  resize(); showStart(); requestAnimationFrame(frame); getPics();
+  unlock().then(ok => { if (ok) getSong(); else { trouble = 'link'; showStart(); } });
+}
+requestAnimationFrame(() => setTimeout(boot, 0)); // lad teksten nå frem på skærmen først
+</script>
+</body>
+</html>

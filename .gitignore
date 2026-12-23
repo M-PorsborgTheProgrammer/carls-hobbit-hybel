@@ -1,0 +1,11 @@
+# Alt det hemmelige bliver hjemme
+*.pdf
+*.mp3
+*.wav
+*.txt
+private/
+.claude/
+.vscode/
+Thumbs.db
+desktop.ini
+.DS_Store
